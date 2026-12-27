@@ -14,7 +14,6 @@ import { LOGIN_RE } from "@/lib/config";
 import { clothKey, CLOTHS, coverStyle } from "@/lib/cover";
 import { cleanLogin } from "@/lib/lookup";
 import spec from "@/lib/photo-hero.json";
-import { TripTicket } from "./TripTicket";
 
 /** When the hand stamp touches the page in hero.mp4, in seconds. */
 const HITS = [2.44, 2.9];
@@ -83,7 +82,7 @@ export function Hero() {
       <div className="hero-words">
         <LiveCount className="mb-6" />
         <h1>Your open source passport</h1>
-        <p className="hero-lead">Every pull request someone else&apos;s project merged is a stamp in it. Type your GitHub username and it&apos;s ready.</p>
+        <p className="hero-lead">Get a stamp on your passport and a README badge for every pull request merged into another project. Type your GitHub username and open yours.</p>
         <form
           noValidate
           onSubmit={(e) => {
@@ -114,9 +113,9 @@ export function Hero() {
             />
             <button className="btn" disabled={pending}>{pending ? "Opening…" : "Open passport"}</button>
           </div>
-          <p id="hero-error" role="alert" className="mt-2 min-h-6 text-[15px] text-[#b42318]">{error}</p>
+          <p id="hero-error" role="alert" className="mt-2 text-[15px] text-[#b42318]">{error}</p>
+          <p className="hero-note">No sign-up required. We only use publicly available GitHub data.</p>
         </form>
-        <TripTicket login={LOGIN_RE.test(login) ? login : ""} />
         <p className="hero-links">
           <Link href="/@demo" className="link">See a sample</Link>
           <a href={REPO_URL} className="link">GitHub</a>
