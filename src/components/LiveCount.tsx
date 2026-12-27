@@ -29,7 +29,7 @@ export function Heartbeat() {
   return null;
 }
 
-/** "N unwrapping right now": a real count, hidden until there's someone to count. */
+/** "N opening their passport right now": a real count, hidden until there's someone to count. */
 export function LiveCount({ className = "", dark = false }: { className?: string; dark?: boolean }) {
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -50,7 +50,7 @@ export function LiveCount({ className = "", dark = false }: { className?: string
   return (
     <p className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${dark ? "bg-white/12 text-white" : "bg-white text-ink ring-1 ring-line"} ${className}`} aria-live="polite">
       <span className="live-dot" aria-hidden />
-      {`${n.toLocaleString()} unwrapping right now`}
+      {`${n.toLocaleString()} opening their passport right now`}
     </p>
   );
 }

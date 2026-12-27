@@ -15,7 +15,7 @@ export async function SoFar() {
     <section className="so-far dark">
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
         <CountUp to={c.merges} className="so-far-number display" />
-        <h2 className="so-far-line">merged pull requests in the passports visitors opened here</h2>
+        <h2 className="so-far-line">merged PRs turned into stamps so far</h2>
       </div>
       <Faces list={people} label="Open their passport" />
       <Faces list={projects} label="Projects that merged them" square back />
