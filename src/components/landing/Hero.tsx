@@ -7,7 +7,6 @@ import { Holder } from "@/components/Cover";
 import { LiveCount } from "@/components/LiveCount";
 import { Photo } from "@/components/Photo";
 import { openIntro } from "@/components/Intro";
-import { REPO_URL } from "@/lib/seo";
 import { remember } from "@/components/mine";
 import { play } from "@/components/sound";
 import { LOGIN_RE } from "@/lib/config";
@@ -118,7 +117,6 @@ export function Hero() {
         </form>
         <p className="hero-links">
           <Link href="/@demo" className="link">See a sample</Link>
-          <a href={REPO_URL} className="link">GitHub</a>
         </p>
       </div>
     </section>
