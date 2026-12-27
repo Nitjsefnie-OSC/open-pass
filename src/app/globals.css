@@ -382,6 +382,15 @@ span.sheen { position: absolute; pointer-events: none; opacity: 0.55; }
 .step-art img { display: block; width: 100%; height: auto; }
 .steps h3 { display: flex; align-items: baseline; gap: 12px; margin-top: 24px; font-size: 25px; line-height: 1.1; font-weight: 800; font-stretch: 110%; letter-spacing: -0.03em; }
 .steps p { margin-top: 10px; max-width: 24rem; font-size: 17px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+/* the link covers its whole step, picture included */
+.steps li { position: relative; }
+.step-more { display: inline-block; margin-top: 12px; font-size: 17px; font-weight: 600; }
+.step-more::after { content: ""; position: absolute; inset: 0; border-radius: 28px; }
+.step-more:focus-visible { outline: none; }
+.step-more:focus-visible::after { outline: 3px solid var(--cover); outline-offset: 4px; }
+.step-art img { transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .steps li:has(.step-more):hover img { scale: 1.045; } }
+.steps li:has(.step-more:hover) .step-more { text-decoration-color: currentColor; }
 .step-number { font-size: 52px; line-height: 0.8; font-weight: 900; font-stretch: 125%; letter-spacing: -0.04em; }
 @media (max-width: 767px) { .steps { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 28px; } .step-art { border-radius: 22px; } }
 
