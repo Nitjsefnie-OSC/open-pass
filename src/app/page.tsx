@@ -42,7 +42,7 @@ export default function Home() {
           <div className={wrap}>
             <h2 className={h2}>As easy as 1, 2, 3</h2>
             <Steps />
-            <p className="mt-10"><Link href="/how-it-works" className="link font-semibold">What counts, and how it is checked</Link></p>
+            <p className="mt-10"><Link href="/how-it-works" className="link font-semibold">See how it works</Link></p>
           </div>
         </section>
 
