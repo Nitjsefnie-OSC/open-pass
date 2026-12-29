@@ -37,7 +37,7 @@ export function MobileNav({ light = false }: MobileNavProps) {
     <div className="relative lg:hidden">
       <button
         type="button"
-        className={`grid size-10 place-items-center rounded-lg ${ink} hover:bg-black/5 focus-visible:outline-offset-2`}
+        className={`grid size-9 place-items-center rounded-lg ${ink} hover:bg-black/5 focus-visible:outline-offset-2`}
         aria-label={open ? "Close navigation menu" : "Open navigation menu"}
         aria-expanded={open}
         aria-controls="mobile-site-navigation"
