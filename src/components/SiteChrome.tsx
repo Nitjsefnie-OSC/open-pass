@@ -5,6 +5,7 @@ import { REPO_URL } from "@/lib/seo";
 import { CodeFooter } from "./CodeFooter";
 import { Cover } from "./Cover";
 import { SoundButton } from "./SoundButton";
+import { MobileNav } from "./MobileNav";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
@@ -36,6 +37,7 @@ export function SiteHeader({ light = false, sound = false }: { light?: boolean; 
         </a>
         {sound && <SoundButton />}
       </nav>
+      <MobileNav light={light} />
     </header>
   );
 }
