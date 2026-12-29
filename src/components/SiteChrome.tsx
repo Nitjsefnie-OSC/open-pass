@@ -44,8 +44,14 @@ export function SiteHeader({ light = false, sound = false }: { light?: boolean; 
 export function Shell({ children, over = false, sound = false }: { children: React.ReactNode; over?: boolean; sound?: boolean }) {
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-paper">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:font-semibold focus:text-paper"
+      >
+        Skip to content
+      </a>
       <div className={over ? "absolute inset-x-0 top-0 z-20" : ""}><SiteHeader light={over} sound={sound} /></div>
-      <div className="flex-1">{children}</div>
+      <div id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</div>
       <CodeFooter />
     </div>
   );
