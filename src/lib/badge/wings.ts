@@ -63,7 +63,7 @@ export function wingsBody(o: WingsInput): string {
   const ink = o.founder ? BLACK : NAVY, deep = DEEP[rank], bright = "#fffaf0", f = fonts;
   const id = `w${hash(`${o.login}/${o.name}`).toString(36)}${rank}${o.uid ?? ""}`, metal = `url(#${id}m)`;
 
-  const who = fit(f.condensed, `@${o.login}`.toUpperCase(), 190, 18, 10, 2);
+  const who = fit(f.condensed, `@${o.login}`.toUpperCase(), 190, 20, 10, 2);
   const by = 247, bh = 46, half = 142;
   const words = fit(f.heavy, o.name.toUpperCase(), half * 2 - 28, 36, 14, 2);
   const plate = fit(f.condensed, o.plate.toUpperCase(), 190, 25, 12, 2.2), pw = plate.width + 40;
@@ -98,7 +98,7 @@ export function wingsBody(o: WingsInput): string {
     ${pair}${stars}
     <circle cx="${CX}" cy="${CY}" r="${R + 3}" fill="${deep}"/><circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#${id}r)"/>
     <circle cx="${CX}" cy="${CY}" r="${R - 21}" fill="${deep}"/><circle cx="${CX}" cy="${CY}" r="${R - 23}" fill="url(#${id}e)"/>
-    <path fill="${deep}" d="${arcText(f.condensed, who.text, who.size, CX, CY, R - 17, "top", 2)}"/>
+    <path fill="${deep}" d="${arcText(f.condensed, who.text, who.size, CX, CY, R - 17.5, "top", 2)}"/>
     ${markSvg(CX - 29, CY - 47, 58, MARK_ON_PURPLE)}${stripes}
     ${tail(-1)}${tail(1)}
     <rect x="${CX - half}" y="${by}" width="${half * 2}" height="${bh}" rx="3" fill="${o.founder ? BLACK : `url(#${id}r)`}" stroke="${o.founder ? METAL[4][2] : deep}" stroke-width="1.4"/>
