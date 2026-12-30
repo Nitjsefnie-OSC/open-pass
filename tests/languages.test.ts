@@ -1,7 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
+import { MobileNav } from "@/components/MobileNav";
 import { achievements } from "@/lib/badge/achievements";
 import { FOR, RANKS } from "@/lib/badge/ranks";
 import { careerReadme } from "@/lib/badge/shelf";
@@ -84,6 +87,11 @@ describe("addresses", () => {
     expect(listed).toEqual(expect.arrayContaining(["/", "/es", "/de/verify", "/travel-back"]));
     expect(listed).not.toContain("/es/travel-back");
   });
+});
+
+it("offers every language in the phone menu", () => {
+  const menu = renderToStaticMarkup(createElement(MobileNav));
+  for (const lang of LANG_LIST) expect(menu).toContain(`hrefLang="${lang}"`);
 });
 
 it("keeps README code in English, whatever the reader speaks", () => {

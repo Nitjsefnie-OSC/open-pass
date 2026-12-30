@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LangFold } from "@/components/LangMenu";
 import Link from "@/components/Link";
 import { useT } from "@/components/Words";
 import { msg } from "@/lib/lang";
@@ -78,6 +79,7 @@ export function MobileNav({ light = false }: MobileNavProps) {
           >
             {t("Source code on GitHub")}
           </a>
+          <LangFold light={light} onPick={() => setOpen(false)} />
       </nav>
     </div>
   );
