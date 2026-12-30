@@ -120,7 +120,7 @@ export const star = (cx: number, cy: number, r: number) => {
 const BOTTOM: Record<Shape, number> = { circle: 294, scallop: 296, hexagon: 306, diamond: 311, shield: 301, page: 294, arch: 292, oval: 264, frame: 252, slant: 250 };
 
 // Badges led by a number: a larger mark at the top, the number filling the space
-// down to the ribbon, and the owner at the foot when the rim doesn't carry them.
+// down to the ribbon, and the owner right under it when the rim doesn't carry them.
 const BIG: Partial<Record<Shape, { crest: [number, number, number]; band: number; date: number; foot: number }>> = {
   circle: { crest: [C, 87, 23], band: 183, date: 231, foot: 0 },
   scallop: { crest: [C, 88, 22], band: 183, date: 231, foot: 0 },
@@ -156,10 +156,13 @@ export function sealBody(o: SealInput, mounted = false): string {
   // ── lettering ──
   const nameW = g.half(g.name - (o.big ? 30 : 14)) * 2 - (g.ring ? 14 : 24);
   const nm = fit(f.heavy, o.name.toUpperCase(), nameW, g.nameMax + 2, 15, 0.4);
-  const ow = g.ring ? fit(f.condensed, o.over.toUpperCase(), 236, 20, 11, 3) : fit(f.condensed, o.over.toUpperCase(), g.half(g.over - 6) * 2 - 26, o.big ? 16 : 19, 10, 2.4);
-  const ownerPath = g.ring ? arcText(f.condensed, ow.text, ow.size, C, C, 111.500, "top", 3) : lineText(f.condensed, ow.text, ow.size, g.x, g.over, 2.4);
-  const lineY = side ? 231 : g.date + 5;
-  const ln = fit(f.condensed, o.line.toUpperCase(), side ? 208 : g.half(lineY) * 2 - 20, side ? 19 : 21, 11, 0.9);
+  // a badge about a person has to say whose it is, even when someone else pastes it: the name
+  // gets the wide spot under the ribbon, and the plain words move to the narrow one at the foot
+  const named = !!o.big && !g.ring && !!BIG[shape], who = o.over.toUpperCase();
+  const ow = g.ring ? fit(f.condensed, who, o.big ? 250 : 236, o.big ? 24.5 : 20, 11, 3) : named ? fit(f.heavy, who, g.half(g.date + 5) * 2 - 22, 25, 10, 1.2) : fit(f.condensed, who, g.half(g.over - 6) * 2 - 26, 19, 10, 2.4);
+  const ownerPath = g.ring ? arcText(f.condensed, ow.text, ow.size, C, C, o.big ? 110 : 111.500, "top", 3) : named ? lineText(f.heavy, ow.text, ow.size, g.x, g.date + 6, 1.2) : lineText(f.condensed, ow.text, ow.size, g.x, g.over, 2.4);
+  const lineY = side ? 231 : named ? g.over + 3 : g.date + 5;
+  const ln = fit(f.condensed, o.line.toUpperCase(), side ? 208 : g.half(lineY) * 2 - (named ? 34 : 20), side ? 19 : named ? 16 : 21, named ? 9 : 11, 0.9);
   const linePath = lineText(f.condensed, ln.text, ln.size, C, lineY, 0.9);
 
   // ── ribbon ──
