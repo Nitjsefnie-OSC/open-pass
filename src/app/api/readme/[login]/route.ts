@@ -27,15 +27,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ login: 
   try {
     const p = await loadPassport(asked);
     const { login } = p.profile, base = appUrl();
-    if (!p.visas.length) {
+    const earned = (await careerBadges(login)).filter((b) => b.earned);
+    if (!p.visas.length && !earned.length) {
       return text(`# @${login}\n\nNo badges yet. The first one appears after a project @${login} doesn't own merges one of their pull requests, so there is nothing to add to a README for now.\n\nWhat counts: ${base}/how-it-works\n`);
     }
-    const earned = (await careerBadges(login)).filter((b) => b.earned);
     const n = p.visas.length;
     return text(`# README badges for @${login}
 ${isDemo(login) ? "\nThis is the sample person and the projects are made up. Use a real GitHub username instead of \"demo\".\n" : ""}
 Counted from public GitHub data. Every badge links to its proof and updates on its own. Pick a few: one to four look better than all of them.
-
+${n ? `
 Merged into ${n} ${n === 1 ? "project" : "projects"} @${login} doesn't own, including ${listing(p.visas.slice(0, 3).map((v) => v.repo))}.
 
 ## Banner, for the top of a README
@@ -49,7 +49,7 @@ ${bannerCode(base, login)}
 \`\`\`md
 ${rowCode(base, login)}
 \`\`\`
-
+` : ""}
 ## Single badges
 ${earned.map((b) => `
 ### ${b.title}: ${upper(b.sentence)}

@@ -3,7 +3,7 @@ import type { Badge } from "./achievements";
 
 // How earned badges sit on the first page of a passport, and the code that puts them in a README.
 
-/** Badges in each row, and how wide one is in % of the page. There are eight at most: seven totals and crew wings. */
+/** Badges in each row, and how wide one is in % of the page. There are nine at most: eight totals and crew wings. */
 const SHELF: [rows: number[], width: number][] = [
   [[1], 62],
   [[1, 1], 43],
@@ -13,6 +13,7 @@ const SHELF: [rows: number[], width: number][] = [
   [[2, 2, 2], 31],
   [[2, 3, 2], 29.5],
   [[3, 2, 3], 29],
+  [[3, 3, 3], 29],
 ];
 
 export function shelf<T>(badges: T[]): { rows: T[][]; width: number } {

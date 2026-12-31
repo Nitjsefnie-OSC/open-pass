@@ -3,11 +3,13 @@ import { createHash } from "node:crypto";
 import { isDemo } from "./demo";
 import { getBrand, getDesign } from "./design/store";
 import { Busy, gate } from "./gate";
-import { getMerges, getMergeSummary, getProfile, GitHubError } from "./github";
+import { getMaintained, getMerges, getMergeSummary, getProfile, GitHubError } from "./github";
+import { upkeepStep } from "./maintainer";
 import { memo } from "./memo";
 import { once } from "./once";
 import { buildPassport, type Passport, type Visa, type WorkStamp } from "./passport";
 import type { StampInput } from "./stamp/render";
+import { diplomaticSvg } from "./visa/diplomatic";
 import { visaSvg, type VisaInput } from "./visa/render";
 import { within } from "./visitor";
 import { KIND_INFO, type Kind } from "./work";
@@ -77,6 +79,14 @@ export async function renderVisa(login: string, owner: string, repo: string): Pr
   if (!hit) return null;
   const input = await visaInput(hit.passport.profile.login, hit.visa);
   return drawn(`visa:${login}/${input.repo}`, input, async () => visaSvg(input));
+}
+
+/** The visa for running projects of your own. Null for anyone who hasn't had enough contributors. */
+export async function renderDiplomatic(asked: string): Promise<string | null> {
+  const [{ login }, work] = await Promise.all([getProfile(asked), getMaintained(asked)]);
+  if (upkeepStep(work) < 0) return null;
+  const input = { login, work, sample: isDemo(login) };
+  return drawn(`diplomatic:${login}`, input, async () => diplomaticSvg(input));
 }
 
 export async function findStamp(login: string, owner: string, repo: string, kind: Kind) {

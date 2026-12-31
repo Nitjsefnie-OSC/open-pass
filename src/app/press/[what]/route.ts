@@ -1,10 +1,12 @@
 import { mergedSeal, projectSeal, wingsSample } from "@/lib/badge/badges";
+import { plaqueSvg } from "@/lib/badge/plaque";
 import { sealSvg } from "@/lib/badge/seal";
 import { wingsSvg } from "@/lib/badge/wings";
 import { crewRank } from "@/lib/crew";
 import { parseDesign, resolveDesign, type DesignFile } from "@/lib/design/schema";
 import { DEMO_DESIGNS } from "@/lib/demo";
 import { REPO_PART_RE } from "@/lib/config";
+import { UPKEEP, upkeepStep } from "@/lib/maintainer";
 import { stampSvg } from "@/lib/stamp/render";
 import { svgHeaders } from "@/lib/svg";
 import { visaSvg } from "@/lib/visa/render";
@@ -19,6 +21,7 @@ type Ctx = { params: Promise<{ what: string }> };
 //   /press/badge.svg?repo=o/r&kind=fix&count=24&design={json}
 //   /press/merged.svg?count=25
 //   /press/crew.svg?count=5
+//   /press/maintainer.svg?count=15
 //   /press/visa.svg?repo=o/r&class=resident&design={json}
 export async function GET(req: Request, { params }: Ctx) {
   if (!(await within("press", 1200))) return new Response("Too many previews. Try again in a minute.", { status: 429, headers: { "Cache-Control": "no-store" } });
@@ -54,6 +57,10 @@ export async function GET(req: Request, { params }: Ctx) {
   if (what === "crew") {
     const wings = wingsSample(crewRank(count));
     return new Response(wingsSvg({ ...wings, shine: q.get("still") !== "1" }, `Crew wings preview: ${wings.name}`, 400), { headers });
+  }
+  if (what === "maintainer") {
+    const step = Math.max(0, upkeepStep({ people: count, merges: 0, stars: 0 }));
+    return new Response(plaqueSvg({ login: "you", n: String(count), line: "contributors", step, shine: q.get("still") !== "1" }, `Maintainer badge preview: ${UPKEEP[step].name}`, 400), { headers });
   }
   if (what === "badge") {
     const kind = q.get("kind") ?? "feature";

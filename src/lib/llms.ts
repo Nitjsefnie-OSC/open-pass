@@ -1,6 +1,8 @@
 import { appUrl, BRAND } from "./config";
 import { assistantPrompt, BADGE_GUIDE, badgeCode, bannerCode, CLASS_LIST, FAQ, KIND_LIST, METAL_NAMES, rowCode, RULES } from "./guide";
 import { CREW_RANKS } from "./crew";
+import { UPKEEP } from "./maintainer";
+import { compact } from "./passport";
 import { REPO_URL } from "./seo";
 
 // llms.txt (https://llmstxt.org) and its longer version: plain Markdown for
@@ -14,7 +16,7 @@ export function llmsTxt(): string {
 
 > Free GitHub README badges and an open source passport, made from the pull requests other projects merged. No sign-in, token or workflow: a badge is one image URL with a GitHub username in it.
 
-Use it when someone wants a GitHub profile README, portfolio or LinkedIn profile to show real open source contributions. It isn't for build status, package version or licence badges (shields.io does those), or for activity in someone's own or private repositories, which is never counted.
+Use it when someone wants a GitHub profile README, portfolio or LinkedIn profile to show real open source contributions. It isn't for build status, package version or licence badges (shields.io does those), or for someone's own commits to their own or private repositories, which are never counted.
 
 ## Add badges to a README
 
@@ -66,6 +68,8 @@ export function llmsFullTxt(): string {
 ${BADGE_GUIDE.map((x) => `| ${x.name} (\`${x.kind}\`) | ${x.shows} | ${x.steps.map(x.step).join(" | ")} |`).join("\n")}
 
 A badge that isn't earned yet still draws, in grey, so check readme.md before adding one.
+
+The maintainer badge (\`maintainer\`) needs ${UPKEEP[0].people} contributors. From silver on, merged pull requests or stars on those projects are enough too: ${UPKEEP.flatMap((u, i) => (u.merges === null ? [] : [`${METAL_NAMES[i]} (${u.people} contributors, ${compact(u.merges)} merges or ${compact(u.stars)} stars)`])).join(", ")}. Whoever earns it also gets a diplomatic visa: ${b}/visa/${YOU}/diplomatic.svg
 
 Crew wings (\`crew\`) count pull requests merged into ${BRAND} itself, and carry a crew number that never changes: ${CREW_RANKS.map((r) => `${r.name} (${r.min})`).join(", ")}.
 

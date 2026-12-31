@@ -1,14 +1,18 @@
 import type { AchievementStats, MergedPull } from "../github";
 import { EN, type T } from "../lang";
+import { UPKEEP, upkeepNext, upkeepStep, type Maintained } from "../maintainer";
 import { buildVisas, countsTowardPassport } from "../passport";
 
-// Seven achievement badges. Each one shows a real number, and its metal
+// Eight achievement badges. Each one shows a real number, and its metal
 // climbs copper, silver, gold, platinum, aurora as the number grows.
 
 export const METALS = ["copper", "silver", "gold", "platinum", "aurora"] as const;
 export type Level = (typeof METALS)[number];
-export type TotalKind = "merged" | "projects" | "top" | "issues" | "reviews" | "landmark" | "years";
-/** The seven totals, and the wings only people who worked on Open Pass itself can have. */
+/** Totals of what other projects accepted from someone. */
+export type CountKind = "merged" | "projects" | "top" | "issues" | "reviews" | "landmark" | "years";
+/** Those, and what their own projects accepted from others. */
+export type TotalKind = CountKind | "maintainer";
+/** The eight totals, and the wings only people who worked on Open Pass itself can have. */
 export type BadgeKind = TotalKind | "crew";
 
 /** What each metal takes, copper first. For the top badge it is a rank, so lower is better. */
@@ -20,6 +24,8 @@ export const STEPS: Record<TotalKind, number[]> = {
   reviews: [1, 10, 50, 150, 500],
   landmark: [1000, 5000, 10000, 50000, 100000],
   years: [1, 2, 4, 7, 10],
+  // contributors; merges and stars can do it too, see UPKEEP
+  maintainer: UPKEEP.map((u) => u.people),
 };
 
 export type Badge = {
@@ -40,6 +46,8 @@ export type Badge = {
   level: Level;
   /** what the next metal needs, if there is one */
   next: { level: Level; need: string; progress: number } | null;
+  /** only on the maintainer badge: 0 to 4, or -1 while it isn't earned */
+  upkeep?: number;
   /** only on crew wings. `number` is null for the founding crew */
   crew?: { login: string; rank: string; step: number; number: number | null };
 };
@@ -57,7 +65,7 @@ function levelFor(value: number, thresholds: number[], lowerIsBetter = false) {
 
 function make(
   t: T,
-  kind: TotalKind,
+  kind: CountKind,
   title: string,
   how: string,
   value: number,
@@ -88,7 +96,23 @@ function make(
   };
 }
 
-const SHORT: Record<TotalKind, string> = { merged: "Merged", projects: "Projects", top: "Top rank", issues: "Resolved", reviews: "Reviewer", landmark: "Landmark", years: "Years" };
+const SHORT: Record<CountKind, string> = { merged: "Merged", projects: "Projects", top: "Top rank", issues: "Resolved", reviews: "Reviewer", landmark: "Landmark", years: "Years" };
+
+/** For running projects of your own that merged other people's work. */
+export function maintainerBadge(m: Maintained, t: T = EN): Badge {
+  const step = upkeepStep(m), up = upkeepNext(m), n = m.people;
+  return {
+    kind: "maintainer", title: t("Maintainer"), short: "Maintainer", value: `${k(n)}${m.complete ? "" : "+"}`,
+    line: t.n(n, "contributor", "contributors"), label: t.n(n, "contributor", "contributors"),
+    sentence: t.n(n, "{n} person has work merged in projects I maintain", "{n} people have work merged in projects I maintain", { n: `${k(n)}${m.complete ? "" : "+"}` }),
+    how: t("Merge pull requests from other people into your own projects. Five different contributors earn it."),
+    earned: step >= 0, level: METALS[Math.max(0, step)], upkeep: step,
+    next: up && {
+      level: METALS[step + 1], progress: up.progress,
+      need: up.merges === null ? t("{n} contributors", { n: up.people }) : t("{people} contributors, {merges} merged PRs or {stars} stars", { people: up.people, merges: k(up.merges), stars: k(up.stars) }),
+    },
+  };
+}
 
 export function achievements(pulls: MergedPull[], stats: AchievementStats, whole?: { total: number; since: string | null }, now = new Date(), t: T = EN): Badge[] {
   const counted = pulls.filter(countsTowardPassport);

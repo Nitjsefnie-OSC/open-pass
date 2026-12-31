@@ -1,5 +1,6 @@
 import type { MergedPull, Profile } from "./github";
 import type { DesignFile } from "./design/schema";
+import type { Maintained } from "./maintainer";
 import { hash, rng } from "./rand";
 import { daysIn, summarise, type Activity } from "./travel/ring";
 import { classify } from "./work";
@@ -83,6 +84,16 @@ export const demoPulls: MergedPull[] = REPOS.flatMap((d) => {
     };
   });
 });
+
+/** The sample's own projects, made up like everything else here. */
+export const demoMaintained: Maintained = {
+  people: 52, merges: 214, stars: 2360, complete: true,
+  projects: [
+    { repo: "demo/paper-boats", stars: 1840, people: 37, merges: 142 },
+    { repo: "demo/tiny-lighthouse", stars: 410, people: 14, merges: 51 },
+    { repo: "demo/map-fold", stars: 110, people: 6, merges: 21 },
+  ],
+};
 
 /** A believable year for the sample: busy weekdays, quiet weekends, a holiday in July, a push in autumn. */
 export function demoActivity(year: number): Activity {

@@ -5,14 +5,14 @@ import { pull } from "./people";
 
 describe("the badges inside a passport's front cover", () => {
   it("are all there and in order, however many were earned", () => {
-    for (let n = 0; n <= 8; n++) {
+    for (let n = 0; n <= 9; n++) {
       const badges = Array.from({ length: n }, (_, i) => i);
       expect(shelf(badges).rows.flat()).toEqual(badges);
     }
   });
 
   it("fit the page: no wider than it, and no taller than the room between the title and the button", () => {
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 9; n++) {
       const { rows, width } = shelf(Array.from({ length: n }, () => 0));
       expect(Math.max(...rows.map((r) => r.length)) * width).toBeLessThanOrEqual(92);
       expect(rows.length * width * (412 / 400)).toBeLessThanOrEqual(100);

@@ -8,7 +8,7 @@ import { BadgeTray } from "@/components/passport/BadgePage";
 import { Book } from "@/components/passport/Book";
 import { FirstStamp } from "@/components/passport/FirstStamp";
 import { MakeYoursLink } from "@/components/passport/MakeYours";
-import { buildPages, proofUrl, stampSrc, visaSrc } from "@/components/passport/pages";
+import { buildPages, diplomaticSrc, proofUrl, stampSrc, visaSrc } from "@/components/passport/pages";
 import { Heartbeat } from "@/components/LiveCount";
 import { JsonLd } from "@/components/JsonLd";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -23,7 +23,8 @@ import { isDemo } from "@/lib/demo";
 import { opened } from "@/lib/community";
 import { getDesign } from "@/lib/design/store";
 import { loadPassport } from "@/lib/documents";
-import { getActivity, GitHubError } from "@/lib/github";
+import { getActivity, getMaintained, GitHubError } from "@/lib/github";
+import { upkeepStep } from "@/lib/maintainer";
 import { compact } from "@/lib/passport";
 import { record } from "@/lib/share";
 import { TRAVEL_YEAR } from "@/lib/travel/trip";
@@ -75,16 +76,18 @@ export default async function PassportPage({ params }: Props) {
 
   const { login, name } = p.profile;
   const fresh = !p.visas.length;
-  const [designs, badges, english, year] = await Promise.all([
+  const [designs, badges, english, work, year] = await Promise.all([
     Promise.all(p.visas.map(async (v) => [v.repo, await getDesign(v.repo, v.ownerAvatar)] as const)).then((l) => new Map(l)),
     careerBadges(login, t).catch((): Badge[] => []),
     // code for a README is in English, whoever copies it
     careerBadges(login).catch((): Badge[] => []),
+    // for people who run projects of their own; everyone else has no such page
+    getMaintained(login).then((w) => (upkeepStep(w) < 0 ? null : w), () => null),
     // nothing to count yet, so show the year they did have; the page does without if GitHub won't say
     fresh ? getActivity(login, TRAVEL_YEAR).catch(() => null) : null,
   ]);
   const share = { image: `/share/${login}/passport`, url: `${appUrl()}/@${login}`, text: t("{record}. Here's my open source passport:", { record: record(p, t) }), name: `${login}-passport` };
-  const art = p.visas.slice(0, 8).flatMap((v) => [visaSrc(login, v), ...v.work.slice(0, 2).map((w) => stampSrc(login, v.repo, w))]).slice(0, 18);
+  const art = [...(work ? [diplomaticSrc(login, work)] : []), ...p.visas.slice(0, 8).flatMap((v) => [visaSrc(login, v), ...v.work.slice(0, 2).map((w) => stampSrc(login, v.repo, w))])].slice(0, 18);
   const earned = badges.filter((b) => b.earned), more = badges.filter((b) => !b.earned);
 
   return (
@@ -102,7 +105,7 @@ export default async function PassportPage({ params }: Props) {
         {/* the passport itself comes first, on the same desk as the home page */}
         <div className="tabletop">
           <div className="overflow-x-clip px-4 pb-4">
-            <Book id={login} pages={buildPages(t, p, designs, earned, careerReadme(appUrl(), login, english.filter((b) => b.earned)), year)} start={2} art={art} tray={earned.length > 0 && <BadgeTray login={login} badges={earned} />} />
+            <Book id={login} pages={buildPages(t, p, designs, earned, careerReadme(appUrl(), login, english.filter((b) => b.earned)), year, work)} start={2} art={art} tray={earned.length > 0 && <BadgeTray login={login} badges={earned} />} />
           </div>
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-8">
             <p className="display text-[clamp(1.9rem,3.4vw,2.7rem)] leading-tight">{name ?? `@${login}`}</p>
