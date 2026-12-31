@@ -52,6 +52,9 @@ Put your username in place of `USERNAME` and paste. The number goes up on its ow
 | Reviews | `/reviews.svg` | 1 | 10 | 50 | 150 | 500 |
 | Biggest project (stars) | `/landmark.svg` | 1k | 5k | 10k | 50k | 100k |
 | Years | `/years.svg` | 1 | 2 | 4 | 7 | 10 |
+| Maintainer (contributors to your own projects) | `/maintainer.svg` | 5 | 15 | 40 | 100 | 250 |
+
+The maintainer badge can also climb by merged pull requests (50, 200, 1k, 5k) or stars (100, 1k, 10k, 50k), once five people have contributed. It comes with a diplomatic visa in your passport.
 
 Prefer to see them first? [Pick yours here](https://getopenpass.dev/readme-badges), or read [how to make a good GitHub profile README](https://getopenpass.dev/github-profile-readme).
 

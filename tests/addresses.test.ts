@@ -8,6 +8,7 @@ import * as passport from "@/app/passport/[file]/route";
 import * as stamp from "@/app/stamp/[login]/[owner]/[repo]/[file]/route";
 import * as card from "@/app/travel-back/[login]/card/[look]/[file]/route";
 import * as visa from "@/app/visa/[login]/[owner]/[file]/route";
+import * as diplomatic from "@/app/visa/[login]/[owner]/route";
 import nextConfig from "../next.config";
 
 // These addresses are in people's READMEs. If a test here fails, don't change
@@ -23,6 +24,7 @@ const ROUTES: [folder: string, route: unknown][] = [
   ["stamp/[login]/[owner]/[repo]/[file]", stamp],
   ["travel-back/[login]/card/[look]/[file]", card],
   ["visa/[login]/[owner]/[file]", visa],
+  ["visa/[login]/[owner]", diplomatic],
 ];
 
 /** Opens an address the way Next would. */
@@ -37,10 +39,10 @@ function open(address: string): Promise<Response> {
   throw new Error(`No route for ${address}`);
 }
 
-const CAREER = ["merged", "projects", "top", "issues", "reviews", "landmark", "years"];
+const CAREER = ["merged", "projects", "top", "issues", "reviews", "landmark", "years", "maintainer"];
 
 describe("addresses in people's READMEs", () => {
-  it.each(["badge/demo.svg", ...CAREER.map((k) => `badge/demo/${k}.svg`), "badge/demo/merged.svg?size=160&still=1", "badge/demo/tidewater/tide/fix.svg", "passport/demo.svg", "stamp/demo/tidewater/tide/fix.svg", "visa/demo/tidewater/tide.svg"])("/%s is a picture", async (address) => {
+  it.each(["badge/demo.svg", ...CAREER.map((k) => `badge/demo/${k}.svg`), "badge/demo/merged.svg?size=160&still=1", "badge/demo/tidewater/tide/fix.svg", "passport/demo.svg", "stamp/demo/tidewater/tide/fix.svg", "visa/demo/tidewater/tide.svg", "visa/demo/diplomatic.svg"])("/%s is a picture", async (address) => {
     const res = await open(address), body = await res.text();
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toMatch(/svg/);

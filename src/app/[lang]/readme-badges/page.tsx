@@ -7,6 +7,8 @@ import { Shell } from "@/components/SiteChrome";
 import { appUrl, ART } from "@/lib/config";
 import { CREW_RANKS } from "@/lib/crew";
 import { BADGE_GUIDE, FAQ, METAL_NAMES } from "@/lib/guide";
+import { UPKEEP } from "@/lib/maintainer";
+import { compact } from "@/lib/passport";
 import { article, crumbs, faqGraph, pageMeta, REPO_URL } from "@/lib/seo";
 import { rich } from "@/components/Rich";
 import { inLang, msg } from "@/lib/lang";
@@ -51,7 +53,7 @@ export default async function ReadmeBadges({ params }: Props) {
         </div>
 
         <section className="mt-24">
-          <h2 className={h2}>{t("Seven badges, five metals")}</h2>
+          <h2 className={h2}>{t("Eight badges, five metals")}</h2>
           <p className={lead}>{t("Each badge shows a real number. As it grows, the metal climbs from copper to aurora.")}</p>
           <div className="mt-8 overflow-x-auto">
             {/* on a phone each badge is a block, and the roles keep it a table for a screen reader */}
@@ -68,6 +70,20 @@ export default async function ReadmeBadges({ params }: Props) {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section id="maintainers" className="mt-24 scroll-mt-6">
+          <h2 className={h2}>{t("For people who run projects")}</h2>
+          <p className={lead}>{t("Reviewing and merging other people's work is open source too. Once five people have contributed to your own projects, you get this badge and a diplomatic visa in your passport.")}</p>
+          <ol className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+            {UPKEEP.map((u) => (
+              <li key={u.name} className="text-center">
+                <img src={`/press/maintainer.svg?count=${u.people}&still=1&${ART}`} alt={t("Maintainer badge, {name}", { name: t(u.name) })} width={400} height={412} loading="lazy" className="h-auto w-full" />
+                <p className="mt-1 font-bold">{t(u.name)}</p>
+                <p className="text-[15px] text-ink-soft text-balance">{u.merges === null ? t("{n} contributors", { n: u.people }) : t("{people} contributors, {merges} merged PRs or {stars} stars", { people: u.people, merges: compact(u.merges), stars: compact(u.stars) })}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section id="crew" className="mt-24 scroll-mt-6">

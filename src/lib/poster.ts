@@ -1,7 +1,8 @@
 import "server-only";
 import sharp from "sharp";
-import type { Badge, TotalKind } from "./badge/achievements";
-import { careerSeal, isWings, wingsInput } from "./badge/badges";
+import type { Badge, CountKind } from "./badge/achievements";
+import { careerSeal, isPlaque, isWings, plaqueInput, wingsInput } from "./badge/badges";
+import { plaqueBody, type PlaqueInput } from "./badge/plaque";
 import { forWhat } from "./badge/ranks";
 import type { Glyph, SealInput } from "./badge/seal";
 import { wingsBody, type WingsInput } from "./badge/wings";
@@ -77,12 +78,13 @@ export const svgDoc = (w: number, h: number, body: string) => `<svg xmlns="http:
 
 type Medal = { is: "medal"; seal: SealInput; n: string; words: string[] };
 type Wings = { is: "wings"; wings: WingsInput; words: string[] };
+type Plaque = { is: "plaque"; plaque: PlaqueInput; n: string; words: string[] };
 type Case = { is: "case"; n: string; words: string[]; stickers: Sticker[] };
 type Stamp = { is: "stamp"; stamp: StampInput; n: string; words: string[] };
 type Visa = { is: "visa"; visa: VisaInput; stamps: StampInput[]; words: string[] };
 type Sticker = { repo: string; owner: string; avatar: string; ink: string } | { glyph: Glyph; ink: string };
 /** What to draw. Plain data, so a finished picture can be kept under it. */
-export type Poster = { login: string; sample?: boolean } & (Medal | Wings | Case | Stamp | Visa);
+export type Poster = { login: string; sample?: boolean } & (Medal | Wings | Plaque | Case | Stamp | Visa);
 
 // ── colour: every ink gets a ground it stands out on ──
 const MORE = {
@@ -156,6 +158,14 @@ function wings(o: Poster & Wings, F: Frame): Drawing {
   return { c, svg: nested((F.w - size) / 2, top, size, size * 1.03, 400, 412, body) + a.svg + say(more, c.ink, F.pad, a.y + 34, F.w - F.pad * 2, F.story ? 66 : 58).svg + foot(o, c, F) };
 }
 
+/** The maintainer's plate with its flags out, and how many people it stands for. */
+function plaque(o: Poster & Plaque, F: Frame): Drawing {
+  const c = MORE.pink, body = plaqueBody({ ...o.plaque, uid: "p", shine: false });
+  if (F.wide) return { c, svg: head(o.login, o.sample, c, F).svg + column(o.n, o.words, c, F, F.w - F.pad - 580) + nested(F.w - F.pad - 500, F.h / 2 - 262, 520, 536, 400, 412, body) };
+  const size = F.story ? 980 : 830, top = F.story ? 210 : 40;
+  return { c, svg: nested((F.w - size) / 2, top, size, size * 1.03, 400, 412, body) + count(o.n, o.words, c, F.pad, F.story ? 1250 : 940, F.w - F.pad * 2, F.story ? 390 : 330).svg + foot(o, c, F) };
+}
+
 /** Where stickers go on a shell 1000 wide and 1344 tall: x, y of the middle, size, turn. */
 const SPOTS = [[262, 270, 330, -9], [700, 240, 310, 8], [745, 640, 330, -7], [700, 1060, 330, 9], [420, 590, 230, 9], [500, 890, 170, -14], [905, 850, 150, 16], [925, 425, 130, -10]];
 
@@ -210,7 +220,7 @@ async function visa(o: Poster & Visa, F: Frame): Promise<Drawing> {
   return { c, svg: top.svg + a.svg + b.svg + (await openPhoto(o.login, F.story ? 880 : 740, y, w, -5, vis, inked)) };
 }
 
-const draw = (o: Poster, F: Frame) => (o.is === "medal" ? medal(o, F) : o.is === "wings" ? wings(o, F) : o.is === "case" ? luggage(o, F) : o.is === "stamp" ? pressed(o, F) : visa(o, F));
+const draw = (o: Poster, F: Frame) => (o.is === "medal" ? medal(o, F) : o.is === "wings" ? wings(o, F) : o.is === "plaque" ? plaque(o, F) : o.is === "case" ? luggage(o, F) : o.is === "stamp" ? pressed(o, F) : visa(o, F));
 
 export async function posterSvg(o: Poster | Night, format: Format): Promise<string> {
   if ("night" in o) return nightSvg(o, format);
@@ -229,7 +239,7 @@ function split(line: string, ...more: string[]) {
 
 export const badgePoster = (login: string, repo: string, seal: SealInput): Poster => ({ is: "medal", login, seal, ...split(seal.line, `in ${repo.split("/")[1]}`), sample: isDemo(login) });
 
-const CAREER: Record<TotalKind, (b: Badge, one: boolean) => string[]> = {
+const CAREER: Record<CountKind, (b: Badge, one: boolean) => string[]> = {
   merged: (_, one) => [one ? "pull request" : "pull requests", "merged"],
   projects: (_, one) => [one ? "project uses" : "projects use", "my code"],
   top: (b) => ["contributor", b.label],
@@ -240,7 +250,8 @@ const CAREER: Record<TotalKind, (b: Badge, one: boolean) => string[]> = {
 };
 export const careerPoster = (login: string, b: Badge): Poster => {
   if (isWings(b)) return { is: "wings", login, wings: wingsInput(login, b.crew), words: [b.crew.rank, "of Open Pass,", ...(b.crew.number ? [b.line] : ["the open source passport"])] };
-  const total = b as Badge & { kind: TotalKind }, n = b.value.split(" ")[0];
+  if (isPlaque(b)) return { is: "plaque", login, plaque: plaqueInput(login, b), n: b.value, words: [b.value === "1" ? "person built" : "people built", "my projects with me"], sample: isDemo(login) };
+  const total = b as Badge & { kind: CountKind }, n = b.value.split(" ")[0];
   return { is: "medal", login, seal: careerSeal(login, total), n, words: CAREER[total.kind](b, n === "1"), sample: isDemo(login) };
 };
 

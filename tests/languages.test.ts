@@ -13,6 +13,7 @@ import { SHAPES } from "@/lib/design/schema";
 import { BADGE_GUIDE, CREW_GUIDE, FAQ, RULES } from "@/lib/guide";
 import { inLang, LANG_LIST, plainPath, speak, upper, type Lang } from "@/lib/lang";
 import { lookup } from "@/lib/lookup";
+import { UPKEEP } from "@/lib/maintainer";
 import { pageMeta } from "@/lib/seo";
 import { WORDS } from "@/lib/words";
 import { CLASS_INFO, KIND_INFO, LEVELS } from "@/lib/work";
@@ -39,7 +40,7 @@ for (const file of readdirSync("src", { recursive: true, encoding: "utf8" }).fil
 // and what is kept in lists
 const listed = [
   ...Object.values(KIND_INFO).flatMap((k) => [k.label, k.stamp, ...k.did]), ...Object.values(LEVELS).map((l) => l.finish), ...Object.values(CLASS_INFO).flatMap((c) => [c.label, c.meaning]),
-  ...Object.values(FOR).flat(), ...Object.values(RANKS).map((r) => r.name), ...CREW_RANKS.map((r) => r.name), FOUNDING, ...SHAPES.map(upper),
+  ...Object.values(FOR).flat(), ...Object.values(RANKS).map((r) => r.name), ...CREW_RANKS.map((r) => r.name), FOUNDING, ...UPKEEP.map((u) => u.name), ...SHAPES.map(upper),
   ...[...BADGE_GUIDE, CREW_GUIDE].flatMap((b) => [b.name, b.shows]), ...RULES.flatMap((r) => [r.name, r.text]), ...FAQ.flatMap((f) => [f.q, f.a]),
   ...["github", "github-ask", "documents", "visitor"].flatMap((f) => [...readFileSync(`src/lib/${f}.ts`, "utf8").matchAll(/new GitHubError\("([^"]+)"/g)].map((m) => m[1])),
 ];

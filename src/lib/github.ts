@@ -1,10 +1,11 @@
 import "server-only";
 import { isValidLogin, REPO_PART_RE } from "./config";
 import { crewRoll, type CrewChange, type CrewEntry } from "./crew";
-import { demoActivity, demoProfile, demoPulls, isDemo } from "./demo";
+import { demoActivity, demoMaintained, demoProfile, demoPulls, isDemo } from "./demo";
 import { askGitHub } from "./github-ask";
 import { githubToken } from "./github-auth";
 import { GitHubError } from "./github-error";
+import { maintained, type Maintained } from "./maintainer";
 import { fetchedAt, shared } from "./memo";
 import { REPO_URL } from "./seo";
 import { dayOf, daysIn, summarise, type Activity } from "./travel/ring";
@@ -92,7 +93,7 @@ async function gql<T>(query: string, variables: Record<string, unknown>): Promis
 
 const PR_FIELDS = `
   number title url createdAt mergedAt additions deletions
-  author { login }
+  author { login __typename }
   mergedBy { login }
   labels(first: 8) { nodes { name } }
   mergeCommit { oid signature { isValid signer { login } } }
@@ -111,7 +112,7 @@ type RawPull = {
   mergedAt: string | null;
   additions: number;
   deletions: number;
-  author: { login: string } | null;
+  author: { login: string; __typename?: string } | null;
   mergedBy: { login: string } | null;
   labels: { nodes: { name: string }[] } | null;
   mergeCommit: { oid: string; signature: { isValid: boolean; signer: { login: string } | null } | null } | null;
@@ -197,6 +198,21 @@ export async function getYearMerges(login: string, year: number): Promise<Merges
   return cached(`year:${year}:${login.toLowerCase()}`, () => searchMerges(login, `merged:${year}-01-01..${year}-12-31`, 1000));
 }
 
+/** Bots that open the most pull requests, kept out of the search so they don't crowd out people. The rest are dropped as they are read. */
+const BOTS = ["dependabot", "renovate", "github-actions", "pre-commit-ci"].map((b) => `-author:app/${b}`).join(" ");
+
+/** What this person merged from others into their own public repositories. */
+export async function getMaintained(login: string): Promise<Maintained> {
+  if (!isValidLogin(login)) throw new GitHubError("That isn't a valid GitHub username.", "not_found");
+  if (isDemo(login)) return demoMaintained;
+  await admit(login);
+  return cached(`maintained:${login.toLowerCase()}`, async () => {
+    const { pulls, total, whole } = await readPulls(`is:pr is:merged is:public user:${login} -author:${login} ${BOTS} sort:created-desc`, 500);
+    const people = pulls.filter((p) => p.author?.__typename !== "Bot" && !p.author?.login.endsWith("[bot]"));
+    return maintained(people.map(toPull), total, whole);
+  }, 12 * HOUR);
+}
+
 /** Merges in one year, counted by GitHub without reading them. */
 export async function countYearMerges(login: string, year: number): Promise<number> {
   if (!isValidLogin(login)) return 0;
@@ -260,7 +276,13 @@ const TOGETHER = 10;
 const cursorAt = (n: number) => Buffer.from(`cursor:${n}`).toString("base64");
 
 async function searchMerges(login: string, extra: string, most: number): Promise<Merges> {
-  const q = `is:pr is:merged is:public author:${login} -user:${login} ${extra} sort:created-desc`;
+  const read = await readPulls(`is:pr is:merged is:public author:${login} -user:${login} ${extra} sort:created-desc`, most);
+  const pulls = read.pulls.filter((p) => p.author?.login.toLowerCase() === login.toLowerCase()).map(toPull);
+  return { pulls, total: read.whole ? pulls.length : Math.max(read.total, pulls.length), complete: read.whole };
+}
+
+/** Every public merged pull request a search finds, up to `most`. `whole` is false when there are more. */
+async function readPulls(q: string, most: number): Promise<{ pulls: RawPull[]; total: number; whole: boolean }> {
   const ask = (after: string | null, size: number) =>
     gql<PullPage>(
       `query($q:String!,$after:String,$size:Int!){
@@ -327,16 +349,14 @@ async function searchMerges(login: string, extra: string, most: number): Promise
     }
   }
 
-  const out = new Map<string, MergedPull>();
+  const out = new Map<string, RawPull>();
   for (const n of pages.flat().flatMap((p) => p.nodes)) {
     const p = n as RawPull;
     if (!p.repository || p.repository.isPrivate || !p.mergedAt) continue;
-    if (p.author?.login.toLowerCase() !== login.toLowerCase()) continue;
     // a merge that lands while we read moves everything down one place
-    out.set(p.url, toPull(p));
+    out.set(p.url, p);
   }
-  const complete = whole && total <= most;
-  return { pulls: [...out.values()], total: complete ? out.size : Math.max(total, out.size), complete };
+  return { pulls: [...out.values()], total, whole: whole && total <= most };
 }
 
 /**

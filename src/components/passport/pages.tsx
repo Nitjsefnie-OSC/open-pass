@@ -8,6 +8,9 @@ import { coverStyle } from "@/lib/cover";
 import type { Design } from "@/lib/design/schema";
 import type { T } from "@/lib/lang";
 import { mrzLines, passportNumber } from "@/lib/mrz";
+import { ART } from "@/lib/config";
+import { isDemo } from "@/lib/demo";
+import type { Maintained } from "@/lib/maintainer";
 import { compact, tally, type Passport, type Visa } from "@/lib/passport";
 import { rosette } from "@/lib/stamp/crest";
 import type { Activity } from "@/lib/travel/ring";
@@ -16,6 +19,7 @@ import { did, KIND_INFO, LEVELS } from "@/lib/work";
 import { BadgePage } from "./BadgePage";
 import { OpenAt, type BookPage } from "./Book";
 import { FIRST_STEPS } from "./FirstStamp";
+import { Mission, missionName } from "./Mission";
 
 /** Projects that get their own visa spread; the rest share compact pages. */
 const FULL_SPREADS = 12;
@@ -24,6 +28,8 @@ const PER_PAGE = 6;
 export const proofUrl = (login: string, repo: string, kind?: string) => `/@${login}/${repo}${kind ? `/${kind}` : ""}`;
 export const stampSrc = (login: string, repo: string, w: { kind: string; count: number }) => `/stamp/${login}/${repo}/${w.kind}.svg?bare=1&n=${w.count}`;
 export const visaSrc = (login: string, v: Visa) => `/visa/${login}/${v.repo}.svg?n=${v.pulls.length}`;
+
+export const diplomaticSrc = (login: string, work: Maintained) => `/visa/${login}/diplomatic.svg?n=${work.people}-${work.merges}&${ART}`;
 
 /** The names under which a stamp or visa travels between pages. */
 export const stampId = (login: string, repo: string, kind: string) => `stamp ${login} ${repo} ${kind}`;
@@ -104,8 +110,8 @@ function Identity({ t, p, year }: { t: T; p: Passport; year: Activity | null }) 
   );
 }
 
-function Contents({ t, total, entries, firstVisa, restPage }: { t: T; total: number; entries: Entry[]; firstVisa: number; restPage: number }) {
-  if (!entries.length) {
+function Contents({ t, total, entries, firstVisa, restPage, mission }: { t: T; total: number; entries: Entry[]; firstVisa: number; restPage: number; mission: { name: string; page: number } | null }) {
+  if (!entries.length && !mission) {
     return (
       <div className="pg pg-paper flex flex-col justify-center">
         <div className="pg-title">{t("No visas yet")}</div>
@@ -116,13 +122,25 @@ function Contents({ t, total, entries, firstVisa, restPage }: { t: T; total: num
     );
   }
   const rest = total - entries.length;
+  // a full page of visas and one more line only fit when they stand a little closer
+  const row = `flex w-full cursor-pointer items-center gap-[2.6cqw] text-left transition-colors hover:bg-white/80 ${mission && entries.length > 10 ? "py-[1.6cqw]" : "py-[2.1cqw]"}`;
   return (
     <div className="pg pg-paper flex flex-col">
       <div className="pg-title">{t("Visas")}</div>
       <ol className="mt-[4cqw]">
+        {mission && (
+          <li className="border-b border-[#d3d6e6]">
+            <OpenAt page={mission.page} className={row}>
+              <span className="size-[2.8cqw] shrink-0 rounded-full bg-[#8a1140] shadow-[0_0_0_0.5cqw_#e8c670]" />
+              <span className="pg-value min-w-0 flex-1 truncate">{t("Diplomatic visa")}</span>
+              <span className="shrink-0 text-[2.9cqw] text-ink-soft">{mission.name}</span>
+              <span className="w-[5cqw] shrink-0 text-right font-mono text-[2.7cqw] text-ink-soft">{mission.page - 1}</span>
+            </OpenAt>
+          </li>
+        )}
         {entries.map(({ visa, design }, i) => (
           <li key={visa.repo} className="border-b border-[#d3d6e6]">
-            <OpenAt page={firstVisa + i * 2} className="flex w-full cursor-pointer items-center gap-[2.6cqw] py-[2.1cqw] text-left transition-colors hover:bg-white/80">
+            <OpenAt page={firstVisa + i * 2} className={row}>
               <span className="size-[2.8cqw] shrink-0 rounded-full" style={{ background: design.inks[0] }} />
               <span className="pg-value min-w-0 flex-1 truncate">{visa.repo}</span>
               <span className="shrink-0 text-[2.9cqw] text-ink-soft">{t(design.classes[visa.tier])}</span>
@@ -138,6 +156,7 @@ function Contents({ t, total, entries, firstVisa, restPage }: { t: T; total: num
           </li>
         )}
       </ol>
+      {!entries.length && <p className="mt-[5cqw] text-[3.7cqw] text-ink-soft">{t("A project issues a visa the first time it merges a pull request from someone who doesn't own it. The first one opens right here.")}</p>}
     </div>
   );
 }
@@ -256,27 +275,41 @@ function FurtherEntries({ t, login, entries }: { t: T; login: string; entries: E
   );
 }
 
-/** `badges` are the earned ones, and `readme` the code for them. `year` is only needed for a passport without visas. */
-export function buildPages(t: T, p: Passport, designs: Map<string, Design>, badges: Badge[], readme: string, year: Activity | null): BookPage[] {
+/** `badges` are the earned ones, and `readme` the code for them. `year` is only needed for a passport without visas, and `work` for people who earned a diplomatic visa. */
+export function buildPages(t: T, p: Passport, designs: Map<string, Design>, badges: Badge[], readme: string, year: Activity | null, work: Maintained | null = null): BookPage[] {
   const { login, name } = p.profile;
   const { cloth, deep, foil } = coverStyle(login);
   const all = p.visas.map((visa) => ({ visa, design: designs.get(visa.repo)! }));
   const full = all.slice(0, FULL_SPREADS), rest = all.slice(FULL_SPREADS);
-  const firstVisa = 5;
+  const mission = work && { name: t(missionName(work)), page: 5 };
+  const firstVisa = mission ? 7 : 5;
   const pledge = all.length ? t("The projects named in this book read the holder's work, accepted it, and stamped it themselves.") : t("This book fills itself. Every project that accepts the holder's work adds a page.");
   // most people stop at the first pages, so those say what comes after them
   const inside = t.list(tally(p, null, t).slice(1).map(([n, l]) => `${compact(n)} ${l}`));
   const lead = { page: 3, text: inside ? t("See {what}", { what: inside }) : t("How to get a first visa") };
-  const next = full.length ? { page: firstVisa, text: t("Open the first visa") } : undefined;
+  const next = full.length || mission ? { page: 5, text: t("Open the first visa") } : undefined;
   const pages: BookPage[] = [
     { label: t("Cover"), cover: true, node: <img src={`/cover/${login}.svg`} alt={t("Passport cover of @{login}", { login })} className="size-full object-cover" style={{ background: cloth }} /> },
     badges.length
       ? { label: t("Badges"), lead, node: <Endpaper login={login} badges={<BadgePage login={login} first={name ? name.split(" ")[0] : `@${login}`} code={readme} badges={badges} foil={foil} />} /> }
       : { label: t("Holder"), lead, node: <Endpaper login={login}>{pledge}</Endpaper> },
     { label: t("Holder"), lead, node: <Identity t={t} p={p} year={year} /> },
-    { label: t("Visas"), lead: next, node: <Contents t={t} total={all.length} entries={full} firstVisa={firstVisa} restPage={firstVisa + full.length * 2} /> },
+    { label: t("Visas"), lead: next, node: <Contents t={t} total={all.length} entries={full} firstVisa={firstVisa} restPage={firstVisa + full.length * 2} mission={mission} /> },
     { label: t("Record of work"), lead: next, node: <RecordOfWork t={t} p={p} ink={cloth} /> },
   ];
+  if (work && mission) {
+    pages.push(
+      {
+        label: t("Diplomatic visa"),
+        node: (
+          <div className="sheen size-full" style={wait(0.7)}>
+            <img src={diplomaticSrc(login, work)} alt={t("Diplomatic visa, {name}: {n} contributors to the holder's own projects", { name: mission.name, n: work.people })} className="size-full object-cover" />
+          </div>
+        ),
+      },
+      { label: t("Diplomatic visa"), node: <Mission t={t} login={login} work={work} sample={isDemo(login)} /> },
+    );
+  }
   for (const e of full) {
     pages.push(
       {

@@ -6,7 +6,7 @@ import { CLASS_INFO, CLASSES, KIND_INFO, KINDS } from "./work";
 // Everything the written pages, llms.txt and the ready-made README say about
 // the product, once, so they can't disagree. Pure.
 
-/** The seven career badges, with the numbers each metal needs. */
+/** The eight career badges, with the numbers each metal needs. */
 type Guide = { kind: BadgeKind; name: string; shows: string; steps: number[]; step: (n: number) => string };
 export const BADGE_GUIDE: Guide[] = [
   { kind: "merged", name: "Merged", shows: "Pull requests merged into projects you don't own", steps: STEPS.merged, step: String },
@@ -16,6 +16,7 @@ export const BADGE_GUIDE: Guide[] = [
   { kind: "reviews", name: "Reviewer", shows: "Other people's open source pull requests you reviewed", steps: STEPS.reviews, step: String },
   { kind: "landmark", name: "Landmark", shows: "The most starred project your code is in", steps: STEPS.landmark, step: (n) => `${n / 1000}k stars` },
   { kind: "years", name: "Years", shows: "Years since your first merge", steps: STEPS.years, step: String },
+  { kind: "maintainer", name: "Maintainer", shows: "People whose pull requests were merged into your own projects", steps: STEPS.maintainer, step: String },
 ];
 /** Only for people who worked on Open Pass itself, so it is offered to nobody else. */
 export const CREW_GUIDE: Guide = { kind: "crew", name: "Crew wings", shows: `Pull requests merged into ${BRAND} itself`, steps: CREW_RANKS.map((r) => r.min), step: String };
@@ -40,7 +41,7 @@ Add at most four of them under a short "Open source" heading, keep the links and
 
 // ── The rules ───────────────────────────────────────────────────────────
 export const RULES: { name: string; text: string }[] = [
-  { name: "Someone else's project", text: "Merges into a repository you own never count." },
+  { name: "Someone else's project", text: "Your own changes to a repository you own never count. What other people get merged there counts toward the Maintainer badge." },
   { name: "Someone else's decision", text: "In projects with fewer than 50 stars, merging your own pull request doesn't count either." },
   { name: "A real change", text: "Pull requests that change fewer than 3 lines don't earn stamps, and neither do small typo or whitespace fixes." },
   { name: "Read from GitHub", text: "Every stamp and badge is drawn from GitHub's public record, not from anything typed in here." },
@@ -56,8 +57,9 @@ export const FAQ: { q: string; a: string }[] = [
   { q: "Do the badges update on their own?", a: "Yes. They are drawn from GitHub's record, which is read again every few hours, and GitHub keeps its own copy of README pictures for a while too. A new merge usually shows within a day." },
   { q: "Which pull requests count?", a: "Merged pull requests in public repositories you don't own. Changes of fewer than 3 lines, small typo and whitespace fixes, and pull requests you merged yourself in projects with fewer than 50 stars are left out." },
   { q: "Do private or work contributions count?", a: "No. Only public repositories are read, so nothing private can show up." },
-  { q: "How is this different from GitHub's stats cards and achievements?", a: "Most stats cards add up everything in your account, including commits to your own repositories. GitHub's achievements stay on your GitHub profile. These badges count only work that another project accepted, can go in any README, and link to the pull requests behind them." },
+  { q: "How is this different from GitHub's stats cards and achievements?", a: "Most stats cards add up everything in your account, including commits to your own repositories. GitHub's achievements stay on your GitHub profile. These badges count work that another project accepted, or that you accepted from others, can go in any README, and link to the pull requests behind them." },
   { q: "Can someone fake a badge?", a: "Anyone can copy a picture, so every badge links to a page that reads the record again. Stamps also come as a credential signed with a public key, which you can check yourself on the Verify page." },
+  { q: "I run my own open source projects. Do I get anything?", a: "Yes. When five different people have had pull requests merged into public repositories in your account, you get the Maintainer badge and a diplomatic visa in your passport. More contributors, merged pull requests or stars raise the metal. Bots and your own changes are left out, and so are repositories that belong to an organisation." },
   { q: "I maintain a project. Can I design our stamps?", a: "Yes. Pick inks, a crest, shapes and words in the studio, then commit the file it makes as .github/open-pass.json. Only people who can push to the repository can change it." },
   { q: "What do you store about me?", a: "Very little. The username and merge count of an opened passport are kept for the running total on the home page. There are no accounts, email addresses or tokens, and visitors' addresses are scrambled and forgotten within the hour." },
 ];
