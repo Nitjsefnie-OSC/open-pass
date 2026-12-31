@@ -128,16 +128,6 @@ function Contents({ t, total, entries, firstVisa, restPage, mission }: { t: T; t
     <div className="pg pg-paper flex flex-col">
       <div className="pg-title">{t("Visas")}</div>
       <ol className="mt-[4cqw]">
-        {mission && (
-          <li className="border-b border-[#d3d6e6]">
-            <OpenAt page={mission.page} className={row}>
-              <span className="size-[2.8cqw] shrink-0 rounded-full bg-[#8a1140] shadow-[0_0_0_0.5cqw_#e8c670]" />
-              <span className="pg-value min-w-0 flex-1 truncate">{t("Diplomatic visa")}</span>
-              <span className="shrink-0 text-[2.9cqw] text-ink-soft">{mission.name}</span>
-              <span className="w-[5cqw] shrink-0 text-right font-mono text-[2.7cqw] text-ink-soft">{mission.page - 1}</span>
-            </OpenAt>
-          </li>
-        )}
         {entries.map(({ visa, design }, i) => (
           <li key={visa.repo} className="border-b border-[#d3d6e6]">
             <OpenAt page={firstVisa + i * 2} className={row}>
@@ -152,6 +142,16 @@ function Contents({ t, total, entries, firstVisa, restPage, mission }: { t: T; t
           <li>
             <OpenAt page={restPage} className="w-full cursor-pointer py-[2.4cqw] text-left text-[3.3cqw] font-semibold underline underline-offset-4">
               {t.n(rest, "And {n} more project", "And {n} more projects")}
+            </OpenAt>
+          </li>
+        )}
+        {mission && (
+          <li className="border-b border-[#d3d6e6]">
+            <OpenAt page={mission.page} className={row}>
+              <span className="size-[2.8cqw] shrink-0 rounded-full bg-[#8a1140] shadow-[0_0_0_0.5cqw_#e8c670]" />
+              <span className="pg-value min-w-0 flex-1 truncate">{t("Diplomatic visa")}</span>
+              <span className="shrink-0 text-[2.9cqw] text-ink-soft">{mission.name}</span>
+              <span className="w-[5cqw] shrink-0 text-right font-mono text-[2.7cqw] text-ink-soft">{mission.page - 1}</span>
             </OpenAt>
           </li>
         )}
@@ -281,8 +281,8 @@ export function buildPages(t: T, p: Passport, designs: Map<string, Design>, badg
   const { cloth, deep, foil } = coverStyle(login);
   const all = p.visas.map((visa) => ({ visa, design: designs.get(visa.repo)! }));
   const full = all.slice(0, FULL_SPREADS), rest = all.slice(FULL_SPREADS);
-  const mission = work && { name: t(missionName(work)), page: 5 };
-  const firstVisa = mission ? 7 : 5;
+  const firstVisa = 5, restPage = firstVisa + full.length * 2, more = Math.ceil(rest.length / PER_PAGE);
+  const mission = work && { name: t(missionName(work)), page: restPage + more + (more % 2) };
   const pledge = all.length ? t("The projects named in this book read the holder's work, accepted it, and stamped it themselves.") : t("This book fills itself. Every project that accepts the holder's work adds a page.");
   // most people stop at the first pages, so those say what comes after them
   const inside = t.list(tally(p, null, t).slice(1).map(([n, l]) => `${compact(n)} ${l}`));
@@ -294,22 +294,9 @@ export function buildPages(t: T, p: Passport, designs: Map<string, Design>, badg
       ? { label: t("Badges"), lead, node: <Endpaper login={login} badges={<BadgePage login={login} first={name ? name.split(" ")[0] : `@${login}`} code={readme} badges={badges} foil={foil} />} /> }
       : { label: t("Holder"), lead, node: <Endpaper login={login}>{pledge}</Endpaper> },
     { label: t("Holder"), lead, node: <Identity t={t} p={p} year={year} /> },
-    { label: t("Visas"), lead: next, node: <Contents t={t} total={all.length} entries={full} firstVisa={firstVisa} restPage={firstVisa + full.length * 2} mission={mission} /> },
+    { label: t("Visas"), lead: next, node: <Contents t={t} total={all.length} entries={full} firstVisa={firstVisa} restPage={restPage} mission={mission} /> },
     { label: t("Record of work"), lead: next, node: <RecordOfWork t={t} p={p} ink={cloth} /> },
   ];
-  if (work && mission) {
-    pages.push(
-      {
-        label: t("Diplomatic visa"),
-        node: (
-          <div className="sheen size-full" style={wait(0.7)}>
-            <img src={diplomaticSrc(login, work)} alt={t("Diplomatic visa, {name}: {n} contributors to the holder's own projects", { name: mission.name, n: work.people })} className="size-full object-cover" />
-          </div>
-        ),
-      },
-      { label: t("Diplomatic visa"), node: <Mission t={t} login={login} work={work} sample={isDemo(login)} /> },
-    );
-  }
   for (const e of full) {
     pages.push(
       {
@@ -326,19 +313,33 @@ export function buildPages(t: T, p: Passport, designs: Map<string, Design>, badg
     );
   }
   for (let i = 0; i < rest.length; i += PER_PAGE) pages.push({ label: t("Further entries"), node: <FurtherEntries t={t} login={login} entries={rest.slice(i, i + PER_PAGE)} /> });
-  // the last leaf is an endpaper with the back cover behind it, so it has to start on the right
-  if (pages.length % 2) {
-    pages.push({
-      label: t("Next visa"),
-      node: (
-        <div className="pg pg-paper grid place-items-center">
-          <div className="grid aspect-square w-[60cqw] place-items-center rounded-full border-[0.5cqw] border-dashed border-[#a9aecb] p-[8cqw] text-center text-[4cqw] text-ink-soft">
-            {t("Reserved for the next project that merges @{login}'s code", { login })}
-          </div>
+  const reserved = {
+    label: t("Next visa"),
+    node: (
+      <div className="pg pg-paper grid place-items-center">
+        <div className="grid aspect-square w-[60cqw] place-items-center rounded-full border-[0.5cqw] border-dashed border-[#a9aecb] p-[8cqw] text-center text-[4cqw] text-ink-soft">
+          {t("Reserved for the next project that merges @{login}'s code", { login })}
         </div>
-      ),
-    });
+      </div>
+    ),
+  };
+  // the diplomatic visa comes after every other one, and opens on the left like they do
+  if (mission && pages.length < mission.page) pages.push(reserved);
+  if (work && mission) {
+    pages.push(
+      {
+        label: t("Diplomatic visa"),
+        node: (
+          <div className="sheen size-full" style={wait(0.7)}>
+            <img src={diplomaticSrc(login, work)} alt={t("Diplomatic visa, {name}: {n} contributors to the holder's own projects", { name: mission.name, n: work.people })} className="size-full object-cover" />
+          </div>
+        ),
+      },
+      { label: t("Diplomatic visa"), node: <Mission t={t} login={login} work={work} sample={isDemo(login)} /> },
+    );
   }
+  // the last leaf is an endpaper with the back cover behind it, so it has to start on the right
+  if (pages.length % 2) pages.push(pages.includes(reserved) ? { label: t("Next visa"), node: <div className="pg pg-paper" /> } : reserved);
   pages.push(
     // with badges inside the front cover, the words that were there close the book
     { label: t("Last page"), node: <Endpaper login={login}>{badges.length > 0 && pledge}</Endpaper> },

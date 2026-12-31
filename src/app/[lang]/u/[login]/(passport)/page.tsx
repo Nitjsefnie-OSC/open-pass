@@ -87,7 +87,7 @@ export default async function PassportPage({ params }: Props) {
     fresh ? getActivity(login, TRAVEL_YEAR).catch(() => null) : null,
   ]);
   const share = { image: `/share/${login}/passport`, url: `${appUrl()}/@${login}`, text: t("{record}. Here's my open source passport:", { record: record(p, t) }), name: `${login}-passport` };
-  const art = [...(work ? [diplomaticSrc(login, work)] : []), ...p.visas.slice(0, 8).flatMap((v) => [visaSrc(login, v), ...v.work.slice(0, 2).map((w) => stampSrc(login, v.repo, w))])].slice(0, 18);
+  const art = [...p.visas.slice(0, 8).flatMap((v) => [visaSrc(login, v), ...v.work.slice(0, 2).map((w) => stampSrc(login, v.repo, w))]), ...(work ? [diplomaticSrc(login, work)] : [])].slice(0, 18);
   const earned = badges.filter((b) => b.earned), more = badges.filter((b) => !b.earned);
 
   return (
