@@ -34,6 +34,7 @@ Pages and pictures both go through `src/lib/documents.ts`, so a badge can't say 
 | `docs/` | These docs, also shown at [getopenpass.dev/docs](https://getopenpass.dev/docs) |
 | `skills/` | Skills for AI agents |
 | `tests/` | Tests that run without the internet |
+| `e2e/` | Tests that open the built pages in Chromium, Firefox and WebKit |
 
 ## Choices worth knowing
 

@@ -20,7 +20,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 Open Pass turns pull requests that other projects merged into passports, stamps and README badges. Live at https://getopenpass.dev; every push to `main` deploys.
 
-- `npm run dev` starts it, `npm run check` runs types and lint, `npm test` runs the tests in `tests/`, `npm run build` must pass. `npm run icons` redraws the logo files after `src/lib/logo.ts` changes.
+- `npm run dev` starts it, `npm run check` runs types and lint, `npm test` runs the tests in `tests/`, `npm run build` must pass. After a build, `npm run test:e2e` opens the pages in Chromium, Firefox and WebKit: `npx playwright install` gets them once. `npm run icons` redraws the logo files after `src/lib/logo.ts` changes.
 - Data comes from GitHub through `src/lib/github.ts` and is joined with project designs in `src/lib/documents.ts`. Pages and pictures both go through there, so they can't disagree.
 - Pictures are SVG strings built in `src/lib/{badge,stamp,visa,travel}`. Raise `ART` in `src/lib/config.ts` when a drawing changes. A badge nobody has earned yet is drawn by `src/lib/badge/empty.ts`, never with a 0.
 - What counts as a contribution is decided in one place: `rejection()` in `src/lib/passport.ts`.

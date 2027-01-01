@@ -184,6 +184,7 @@ Open http://localhost:3000/@demo for the sample passport.
 | `npm run check` | Types and lint |
 | `npm test` | Tests, in a few seconds and without asking GitHub |
 | `npm run build` | Builds it for production |
+| `npm run test:e2e` | Opens the built pages in real browsers. Run `npx playwright install` once first |
 | `npm run icons` | Redraws the logo files from `src/lib/logo.ts` |
 
 Built with Next.js, React and Tailwind CSS. The passports are modelled and rendered in Blender, and every badge, stamp and visa is SVG drawn by the code in `src/lib`.
