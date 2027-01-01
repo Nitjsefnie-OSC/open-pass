@@ -27,6 +27,7 @@ Open Pass turns pull requests that other projects merged into passports, stamps 
 - Facts in the guide pages, `llms.txt` and `readme.md` come from `src/lib/guide.ts`. Change them there, and raise `WRITTEN` in `src/lib/seo.ts`.
 - Pages live in `src/app/[lang]` and come in several languages. Write English where it is used, inside `t("…")`: a server page gets `t` from `pageT(params)`, the browser from `useT()`. Then add the phrase to every file in `src/lib/words`; `npm test` says which are missing. Link with `@/components/Link`, which keeps the reader's language. Pictures, README code, proofs and Travel Back are only in English.
 - The badge addresses are in people's READMEs. Never change or remove one without keeping the old one working. The same goes for `/merged/…`, `/api/merged/…` and `/v/…`: the GitHub Action in other people's projects uses them.
+- That Action is `action.yml` and `action/index.mjs`. Other projects run it from the `v1` tag, so it can't use packages or anything else in this repository, and a change reaches them only when someone moves the tag.
 - What's new since a last visit is worked out in the browser by `src/lib/visits.ts`, from numbers only that browser keeps. Don't send them anywhere.
 - Never commit `.env*` or `*.pem`. The site must never show a made-up number as real; `demo` is the only sample user.
 - Write in plain words, short sentences and sentence case.
