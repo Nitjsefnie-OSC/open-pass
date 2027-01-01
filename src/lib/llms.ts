@@ -1,5 +1,6 @@
 import { appUrl, BRAND } from "./config";
-import { assistantPrompt, BADGE_GUIDE, badgeCode, bannerCode, CLASS_LIST, FAQ, KIND_LIST, METAL_NAMES, rowCode, RULES } from "./guide";
+import { DOCS, docText } from "./docs";
+import { assistantPrompt, BADGE_GUIDE, badgeCode, bannerCode, CLASS_LIST, FAQ, KIND_LIST, mergeWorkflow, METAL_NAMES, projectPrompt, rowCode, RULES } from "./guide";
 import { CREW_RANKS } from "./crew";
 import { UPKEEP } from "./maintainer";
 import { compact } from "./passport";
@@ -16,7 +17,7 @@ export function llmsTxt(): string {
 
 > Free GitHub README badges and an open source passport, made from the pull requests other projects merged. No sign-in, token or workflow: a badge is one image URL with a GitHub username in it.
 
-Use it when someone wants a GitHub profile README, portfolio or LinkedIn profile to show real open source contributions. It isn't for build status, package version or licence badges (shields.io does those), or for someone's own commits to their own or private repositories, which are never counted.
+Use it when someone wants a GitHub profile README, portfolio or LinkedIn profile to show real open source contributions, or when a maintainer wants to thank and attract contributors to a public GitHub repository. It isn't for build status, package version or licence badges (shields.io does those), or for someone's own commits to their own or private repositories, which are never counted.
 
 ## Add badges to a README
 
@@ -39,6 +40,20 @@ ${bannerCode(b, YOU)}
 
 The username "demo" is a sample with made-up projects.
 
+## Add it to a repository
+
+For maintainers of public repositories. One file, no account and no secret. When they merge someone's first pull request, that person gets a comment with a stamp from the project. It posts public comments, so add it only when the owner says yes. Steps and rules: ${b}/docs/ai-agents.md
+
+Save as .github/workflows/open-pass.yml on the main branch, with its name in branches if it isn't main or master:
+
+\`\`\`yaml
+${mergeWorkflow}
+\`\`\`
+
+## Documentation
+
+${DOCS.map((d) => `- [${d.title}](${b}/docs/${d.slug}.md): ${d.description}`).join("\n")}
+
 ## Pages
 
 - [README badges](${b}/readme-badges): every badge, what it takes, and code to copy
@@ -51,6 +66,7 @@ The username "demo" is a sample with made-up projects.
 ## Optional
 
 - [Everything in one file](${b}/llms-full.txt)
+- [Agent skills](${b}/.well-known/agent-skills/index.json): add-open-pass and github-readme-badges, ready to load
 - [Source code](${REPO_URL})
 - [GitHub Action](${ACTION_URL}): comments with the stamp when a project merges someone's first pull request
 - [Public signing key](${b}/.well-known/open-pass-keys.json)
@@ -102,17 +118,28 @@ ${RULES.map((r) => `- ${r.name}. ${r.text}`).join("\n")}
 
 Work is sorted into: ${KIND_LIST.join(", ")}. A project's visa grows with merges: ${CLASS_LIST.map((c) => `${c.label} (${c.min})`).join(", ")}.
 
-## A prompt people can use
+## Prompts people can use
+
+For a profile README:
 
 \`\`\`text
 ${assistantPrompt(b)}
 \`\`\`
 
+For a project they maintain:
+
+\`\`\`text
+${projectPrompt(b)}
+\`\`\`
+
 ## Questions
 
 ${FAQ.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
-`;
+
+${DOCS.filter((d) => d.slug !== "index" && d.slug !== "quick-start").map(docText).join("\n")}`;
 }
 
-export const plain = (body: string) =>
-  new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400", "Access-Control-Allow-Origin": "*" } });
+const text = (body: string, type: string) =>
+  new Response(body, { headers: { "Content-Type": `${type}; charset=utf-8`, "Cache-Control": "public, max-age=3600, s-maxage=86400", "Access-Control-Allow-Origin": "*" } });
+export const plain = (body: string) => text(body, "text/plain");
+export const markdown = (body: string) => text(body, "text/markdown");

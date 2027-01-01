@@ -28,7 +28,7 @@ const securityHeaders = [
 
 // Pages live in app/[lang]. English ones are asked for without the /en, and people by their @name.
 const OTHERS = `/:lang(${LANG_LIST.filter((l) => l !== "en").join("|")})`;
-const PAGES = ["", "/readme-badges", "/travel-back", "/how-it-works", "/studio", "/verify", "/github-profile-readme", "/v/:owner/:repo/:pr"];
+const PAGES = ["", "/readme-badges", "/travel-back", "/how-it-works", "/studio", "/verify", "/github-profile-readme", "/docs", "/docs/:slug", "/v/:owner/:repo/:pr"];
 const PEOPLE = ["", "/badges", "/travel-back", "/embed", "/:owner/:repo", "/:owner/:repo/:kind"];
 
 const nextConfig: NextConfig = {
@@ -47,6 +47,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/@:login/readme.md", destination: "/api/readme/:login" },
+      // before the pages, which would take "badges.md" for a name
+      { source: "/docs/:slug([a-z-]+).md", destination: "/api/docs/:slug" },
+      { source: "/.well-known/agent-skills/index.json", destination: "/api/skills" },
+      { source: "/.well-known/agent-skills/:name/SKILL.md", destination: "/api/skills/:name" },
       ...PAGES.map((page) => ({ source: page || "/", destination: `/en${page}` })),
       { source: "/u/:path*", destination: "/en/u/:path*" },
       ...PEOPLE.flatMap((page) => [

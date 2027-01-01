@@ -1,0 +1,14 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Open Pass",
+  "description": "GitHub README badges, an open source passport, and a GitHub Action that thanks contributors with a stamp when their first pull request is merged. No sign-in and no token.",
+  "folders": ["docs", "skills", "action"],
+  "excludeFolders": ["docs/media", "docs/screenshots"],
+  "rules": [
+    "To add Open Pass to a repository, save the workflow from docs/ai-agents.md as .github/workflows/open-pass.yml on the branch pull requests are merged into.",
+    "Keep the push event and only pull-requests: write. Don't use pull_request_target, and don't add a checkout step to that workflow.",
+    "The Action posts public comments, so ask the repository's owner before adding it.",
+    "Before adding badges for someone, read https://getopenpass.dev/@USERNAME/readme.md and use only the badges listed there.",
+    "Never leave the sample user demo in a real README."
+  ]
+}

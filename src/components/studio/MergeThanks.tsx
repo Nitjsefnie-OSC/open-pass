@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- drawn by our own route */
 import { CopyField } from "@/components/CopyField";
-import { ART } from "@/lib/config";
-import { mergeWorkflow } from "@/lib/guide";
+import Link from "@/components/Link";
+import { appUrl, ART } from "@/lib/config";
+import { mergeWorkflow, projectPrompt } from "@/lib/guide";
 import type { T } from "@/lib/lang";
 import { ACTION_URL } from "@/lib/seo";
 
@@ -15,6 +16,9 @@ export function MergeThanks({ t }: { t: T }) {
         <p className="mt-6 mb-2 font-semibold">{t("Save this as {file} and commit it", { file: ".github/workflows/open-pass.yml" })}</p>
         <CopyField value={mergeWorkflow} tall />
         <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{t("It never runs code from a pull request. It leaves bots alone, and stays quiet when a merge doesn't earn a stamp.")} <a href={ACTION_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-4">{t("Settings and source code")}</a></p>
+        <h3 className="mt-10 mb-2 text-xl font-bold">{t("Or let your AI assistant do it")}</h3>
+        <p className="mb-3 leading-relaxed text-ink-soft">{t("Open your project in Claude Code, Cursor, Copilot or another coding assistant and paste this.")} <Link href="/docs/ai-agents" className="font-semibold text-ink underline underline-offset-4">{t("What it will read")}</Link></p>
+        <CopyField value={projectPrompt(appUrl())} label={t("Copy prompt")} tall />
       </div>
       {/* as it looks on GitHub, where it is always in English */}
       <figure className="min-w-0">
