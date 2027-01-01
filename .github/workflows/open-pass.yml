@@ -1,0 +1,12 @@
+name: Open Pass
+on:
+  pull_request_target:
+    types: [closed]
+permissions:
+  pull-requests: write
+jobs:
+  stamp:
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sjsreehari/open-pass@v1
