@@ -1,4 +1,5 @@
-import { mergedSeal, projectSeal, wingsSample } from "@/lib/badge/badges";
+import { emptyBadge, emptyInput, mergedSeal, projectSeal, wingsSample } from "@/lib/badge/badges";
+import { emptySvg } from "@/lib/badge/empty";
 import { plaqueSvg } from "@/lib/badge/plaque";
 import { sealSvg } from "@/lib/badge/seal";
 import { wingsSvg } from "@/lib/badge/wings";
@@ -22,6 +23,7 @@ type Ctx = { params: Promise<{ what: string }> };
 //   /press/merged.svg?count=25
 //   /press/crew.svg?count=5
 //   /press/maintainer.svg?count=15
+//   /press/empty.svg?kind=merged, a badge before it is earned
 //   /press/visa.svg?repo=o/r&class=resident&design={json}
 export async function GET(req: Request, { params }: Ctx) {
   if (!(await within("press", 1200))) return new Response("Too many previews. Try again in a minute.", { status: 429, headers: { "Cache-Control": "no-store" } });
@@ -61,6 +63,11 @@ export async function GET(req: Request, { params }: Ctx) {
   if (what === "maintainer") {
     const step = Math.max(0, upkeepStep({ people: count, merges: 0, stars: 0 }));
     return new Response(plaqueSvg({ login: "you", n: String(count), line: "contributors", step, shine: q.get("still") !== "1" }, `Maintainer badge preview: ${UPKEEP[step].name}`, 400), { headers });
+  }
+  if (what === "empty") {
+    const b = emptyBadge(q.get("kind") ?? "merged");
+    if (!b) return new Response("unknown kind", { status: 400 });
+    return new Response(emptySvg(emptyInput(b), `${b.title} badge, not earned yet. It takes ${b.next?.need}`, 400), { headers });
   }
   if (what === "badge") {
     const kind = q.get("kind") ?? "feature";

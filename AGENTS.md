@@ -22,7 +22,7 @@ Open Pass turns pull requests that other projects merged into passports, stamps 
 
 - `npm run dev` starts it, `npm run check` runs types and lint, `npm test` runs the tests in `tests/`, `npm run build` must pass. `npm run icons` redraws the logo files after `src/lib/logo.ts` changes.
 - Data comes from GitHub through `src/lib/github.ts` and is joined with project designs in `src/lib/documents.ts`. Pages and pictures both go through there, so they can't disagree.
-- Pictures are SVG strings built in `src/lib/{badge,stamp,visa,travel}`. Raise `ART` in `src/lib/config.ts` when a drawing changes.
+- Pictures are SVG strings built in `src/lib/{badge,stamp,visa,travel}`. Raise `ART` in `src/lib/config.ts` when a drawing changes. A badge nobody has earned yet is drawn by `src/lib/badge/empty.ts`, never with a 0.
 - What counts as a contribution is decided in one place: `rejection()` in `src/lib/passport.ts`.
 - Facts in the guide pages, `llms.txt` and `readme.md` come from `src/lib/guide.ts`. Change them there, and raise `WRITTEN` in `src/lib/seo.ts`.
 - Pages live in `src/app/[lang]` and come in several languages. Write English where it is used, inside `t("…")`: a server page gets `t` from `pageT(params)`, the browser from `useT()`. Then add the phrase to every file in `src/lib/words`; `npm test` says which are missing. Link with `@/components/Link`, which keeps the reader's language. Pictures, README code, proofs and Travel Back are only in English.

@@ -21,7 +21,7 @@ Open Pass (https://getopenpass.dev) draws badges from pull requests that were me
 
 ## Rules
 
-- Use only badges listed in `readme.md`. An unearned badge still draws, in grey, so a working picture isn't proof.
+- Use only badges listed in `readme.md`. An unearned badge still gives a picture, an empty place with a dashed edge, so a working picture isn't proof.
 - Don't write numbers from the badges into the text. They go out of date and the badges don't.
 - Don't add more than four single badges, and don't remove what the person already wrote.
 - `demo` is a sample user with made-up projects. Never leave it in someone's README.

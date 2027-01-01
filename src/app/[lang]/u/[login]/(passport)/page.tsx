@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { KindGlyph } from "@/components/KindGlyph";
 import { BadgeTray } from "@/components/passport/BadgePage";
 import { Book } from "@/components/passport/Book";
+import { FirstBadges } from "@/components/FirstBadges";
 import { FirstStamp } from "@/components/passport/FirstStamp";
 import { MakeYoursLink } from "@/components/passport/MakeYours";
 import { buildPages, diplomaticSrc, proofUrl, stampSrc, visaSrc } from "@/components/passport/pages";
@@ -152,7 +153,17 @@ export default async function PassportPage({ params }: Props) {
           </section>
         )}
 
-        {more.length > 0 && (
+        {/* with nothing to show yet, the easiest three come first and the rest are on the badge page */}
+        {!earned.length && badges.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 pt-20 pb-20 sm:px-8" aria-labelledby="easiest">
+            <h2 id="easiest" className="text-3xl">{t("Three ways to a first badge")}</h2>
+            <p className="mt-2 mb-8 text-ink-soft">{t("Any one of these gets you the first. It shows up here by itself.")}</p>
+            <FirstBadges />
+            <p className="mt-8 sm:text-center"><Link href={`/@${login}/badges`} className="font-semibold underline underline-offset-4">{t("See every badge")}</Link></p>
+          </section>
+        )}
+
+        {earned.length > 0 && more.length > 0 && (
           <details className={`group mx-auto mt-12 max-w-6xl px-4 sm:px-8 ${fresh ? "pb-20" : ""}`}>
             <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-ink ring-1 ring-[#ccd0e0] transition hover:ring-cover [&::-webkit-details-marker]:hidden">
               <span className="group-open:hidden">{t.n(more.length, "Show {n} more badge to earn", "Show {n} more badges to earn")}</span>
@@ -161,7 +172,7 @@ export default async function PassportPage({ params }: Props) {
             <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
               {more.map((b) => (
                 <li key={b.kind} className="flex flex-col items-center text-center">
-                  <img src={`/badge/${login}/${b.kind}.svg?size=360&still=1&${ART}`} alt={t("{title}, not earned yet", { title: b.title })} width={180} height={180} loading="lazy" className="h-auto w-[min(180px,40vw)] opacity-55 grayscale" />
+                  <img src={`/badge/${login}/${b.kind}.svg?size=360&still=1&${ART}`} alt={t("{title}, not earned yet", { title: b.title })} width={180} height={180} loading="lazy" className="h-auto w-[min(180px,40vw)]" />
                   <p className="mt-2 font-bold">{b.title}</p>
                   <p className="max-w-[16rem] text-sm text-ink-soft">{b.how}</p>
                 </li>

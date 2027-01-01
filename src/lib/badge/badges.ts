@@ -9,8 +9,9 @@ import { EN, type T } from "../lang";
 import type { Passport } from "../passport";
 import { GLYPHS } from "../stamp/kind-glyphs";
 import type { Kind } from "../work";
-import { achievements, maintainerBadge, METALS, type Badge, type CountKind } from "./achievements";
-import { plaqueSvg, type PlaqueInput } from "./plaque";
+import { achievements, maintainerBadge, METALS, type Badge, type CountKind, type TotalKind } from "./achievements";
+import { emptySvg, type EmptyInput } from "./empty";
+import { KEY, PLAQUE_INK, plaqueSvg, type PlaqueInput } from "./plaque";
 import { forWhat, nextRank, rankFor, RANKS, type Rank } from "./ranks";
 import { sealSvg, type Field, type Glyph, type SealInput } from "./seal";
 import { wingsSvg, type WingsInput } from "./wings";
@@ -116,9 +117,20 @@ export const wingsSample = (step: number): WingsInput => ({ login: "you", name: 
 export const isPlaque = (b: Badge): b is Badge & { kind: "maintainer"; upkeep: number } => b.kind === "maintainer";
 export const plaqueInput = (login: string, b: Badge & { upkeep: number }): PlaqueInput => ({ login, n: b.value, line: b.label, step: Math.max(0, b.upkeep), earned: b.earned });
 
+// ── Before it is earned ──
+/** The empty place for a badge. It looks the same for everyone: there is nobody's number on it. */
+export function emptyInput(b: Badge & { kind: TotalKind }): EmptyInput {
+  const { shape, ink, glyph } = b.kind === "maintainer" ? { shape: "plate" as const, ink: PLAQUE_INK, glyph: { d: KEY, fill: true } } : CAREER[b.kind];
+  return { shape, ink, glyph, ribbon: b.short, need: (b.next?.need ?? "").replace(/^(top \d+) contributor$/, "$1") };
+}
+/** The same for someone who hasn't done anything yet, so the pages for newcomers need no answer from GitHub. */
+export const emptyBadge = (kind: string) =>
+  [...achievements([], { topRank: null, issuesResolved: 0, reviews: 0 }), maintainerBadge({ people: 0, merges: 0, stars: 0, projects: [], complete: true })].find((b) => b.kind === kind) as (Badge & { kind: TotalKind }) | undefined;
+
 /** Any badge that isn't tied to one project, ready to send. */
 export const careerSvg = (login: string, b: Badge, title: string, width: number, shine: boolean) =>
-  isWings(b) ? wingsSvg({ ...wingsInput(login, b.crew), shine }, title, width)
+  !b.earned ? emptySvg(emptyInput(b as Badge & { kind: TotalKind }), title, width)
+  : isWings(b) ? wingsSvg({ ...wingsInput(login, b.crew), shine }, title, width)
   : isPlaque(b) ? plaqueSvg({ ...plaqueInput(login, b), shine }, title, width)
   : sealSvg({ ...careerSeal(login, b as Badge & { kind: CountKind }), shine }, title, width);
 

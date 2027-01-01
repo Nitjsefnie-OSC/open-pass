@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { BadgeWall, type WallBadge } from "@/components/badges/BadgeWall";
+import { FirstBadges } from "@/components/FirstBadges";
 import { proofUrl } from "@/components/passport/pages";
 import { Notice, Shell } from "@/components/SiteChrome";
 import { METALS } from "@/lib/badge/achievements";
@@ -10,6 +11,7 @@ import { forWhat, RANKS, type Rank } from "@/lib/badge/ranks";
 import { badgeTitle, careerPage } from "@/lib/badge/shelf";
 import { appUrl, isValidLogin } from "@/lib/config";
 import { isDemo } from "@/lib/demo";
+import { FIRST_ISSUES } from "@/lib/guide";
 import { loadPassport } from "@/lib/documents";
 import { GitHubError } from "@/lib/github";
 import { pageMeta } from "@/lib/seo";
@@ -98,12 +100,18 @@ export default async function BadgesPage({ params, searchParams }: Props) {
             <p className="mt-3 text-lg leading-relaxed text-ink-soft">
               {any
                 ? t("Your totals across open source come first, then a badge from each project. Put them in a README, or share them anywhere.")
-                : t("The first one appears when a project you don't own merges your pull request.")}
+                : t("Any one of these gets you the first. It shows up here by itself.")}
               {isDemo(login) && <span className="ml-1.5 rounded bg-[#ffe9a3] px-1.5 py-0.5 text-[15px] text-ink">{t("Sample badges, made-up projects")}</span>}
             </p>
           </div>
           <Link href={`/@${login}`} className="font-semibold underline decoration-lilac decoration-2 underline-offset-4 hover:decoration-cover">{t("Back to the passport")}</Link>
         </div>
+        {!any && (
+          <section className="mb-16" aria-label={t("First badge")}>
+            <FirstBadges />
+            <div className="mt-8 sm:text-center"><a href={FIRST_ISSUES} target="_blank" rel="noopener noreferrer" className="btn">{t("Find a good first issue")}</a></div>
+          </section>
+        )}
         <BadgeWall login={login} base={appUrl()} badges={wall} initial={typeof badge === "string" ? badge : undefined} />
       </main>
     </Shell>

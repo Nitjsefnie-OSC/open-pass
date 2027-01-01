@@ -51,7 +51,7 @@ export function BadgeWall({ login, base, badges, initial }: { login: string; bas
       <aside className="min-w-0 lg:sticky lg:top-6 lg:order-2">
         <Lean className="badge-stage rounded-[22px] bg-[#0d1030] px-6 pt-6 pb-5 text-center text-white">
           <div className="badge-tilt mx-auto w-[min(280px,72%)]">
-            <img key={b.id} src={`${b.src}.svg?size=560&${ART}`} alt={b.title} className={`strike w-full ${b.earned ? "" : "opacity-45 grayscale"}`} />
+            <img key={b.id} src={`${b.src}.svg?size=560&${ART}`} alt={b.title} className="strike w-full" />
           </div>
           <h2 className="mt-4 text-3xl leading-tight text-balance">{b.title}</h2>
           <p className="mt-1.5 text-[15px] leading-snug text-[#c3c7e2] text-balance">{b.about}</p>
@@ -92,7 +92,7 @@ export function BadgeWall({ login, base, badges, initial }: { login: string; bas
               {badges.filter((x) => x.group === g).map((x) => (
                 <li key={x.id}>
                   <button type="button" aria-pressed={x.id === b.id} onClick={() => pick(x.id)} className={`badge-pick block w-full cursor-pointer rounded-2xl p-2 transition ${x.id === b.id ? "bg-white shadow-[0_0_0_2px_var(--cover)]" : "hover:bg-white/70"}`}>
-                    <img src={`${x.src}.svg?still=1&size=300&${ART}`} alt={x.title} loading="lazy" className={`w-full ${x.earned ? "" : "opacity-35 grayscale"}`} />
+                    <img src={`${x.src}.svg?still=1&size=300&${ART}`} alt={x.title} loading="lazy" className="w-full" />
                     <span className="mt-1 block pb-1 text-center text-[13px] font-semibold text-ink-soft">{x.earned ? x.tag ?? t(RANKS[x.rank].name) : t("Not yet")}</span>
                   </button>
                 </li>
