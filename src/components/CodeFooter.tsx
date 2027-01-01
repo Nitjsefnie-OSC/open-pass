@@ -27,7 +27,7 @@ const LINES: [href: string, label: string][][] = [
   [["/readme-badges", msg("README badges")], ["/travel-back", "Travel Back"], ["/@demo", msg("Sample passport")]],
   [["/how-it-works", msg("How it works")], ["/verify", msg("Verify")], ["/studio", msg("Maintainers")], [REPO_URL, "GitHub"]],
 ];
-const SMALL: [href: string, label: string][] = [["/github-profile-readme", msg("Profile README guide")], ["/llms.txt", msg("For AI assistants")], ["/.well-known/open-pass-keys.json", msg("Public signing key")]];
+const SMALL: [href: string, label: string][] = [["/docs", msg("Documentation")], ["/github-profile-readme", msg("Profile README guide")], ["/llms.txt", msg("For AI assistants")], ["/.well-known/open-pass-keys.json", msg("Public signing key")]];
 
 const Go = ({ href, children }: { href: string; children: string }) => (/^https|\.\w+$/.test(href) ? <a href={href}>{children}</a> : <Link href={href}>{children}</Link>);
 /** Fills the rest of its line. `two` stops after a pair where words share a line. */

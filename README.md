@@ -6,7 +6,8 @@
   <a href="https://getopenpass.dev"><b>Open your passport</b></a> &nbsp;|&nbsp;
   <a href="https://getopenpass.dev/readme-badges">README badges</a> &nbsp;|&nbsp;
   <a href="https://getopenpass.dev/travel-back">Travel Back 2026</a> &nbsp;|&nbsp;
-  <a href="https://getopenpass.dev/how-it-works">How it works</a>
+  <a href="https://getopenpass.dev/how-it-works">How it works</a> &nbsp;|&nbsp;
+  <a href="docs/README.md">Documentation</a>
 </p>
 
 # Open Pass
@@ -66,9 +67,37 @@ The maintainer badge can also climb by merged pull requests (50, 200, 1k, 5k) or
 
 Prefer to see them first? [Pick yours here](https://getopenpass.dev/readme-badges), or read [how to make a good GitHub profile README](https://getopenpass.dev/github-profile-readme).
 
-## Using an AI assistant
+## Add it to your project
 
-Paste this into Claude, ChatGPT, Copilot or Cursor:
+Thank people when you merge their first pull request. Save this as `.github/workflows/open-pass.yml` and commit it:
+
+```yaml
+name: Open Pass
+on:
+  push:
+    branches: [main, master]
+permissions:
+  pull-requests: write
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sjsreehari/open-pass@v1
+```
+
+They get one comment with a stamp from your project. There is no secret to add, and it never runs code from a pull request. If your main branch has another name, put it in `branches`. [Settings, safety and your own stamp design](docs/add-to-your-project.md).
+
+## Or just tell your AI
+
+For a project you maintain, paste this into your coding assistant:
+
+```text
+Add Open Pass to this repository so contributors get a stamp when their pull request is merged.
+Read https://getopenpass.dev/docs/ai-agents.md and follow it.
+Show me the changes before you commit anything.
+```
+
+For your own profile README:
 
 ```text
 Improve my GitHub profile README. My username is USERNAME.
@@ -78,9 +107,28 @@ Add at most four of them under a short "Open source" heading, keep the links and
 
 For assistants and agents:
 
+- [`docs/ai-agents.md`](docs/ai-agents.md) has the steps and rules for adding Open Pass to a repository or a README
 - [`/@USERNAME/readme.md`](https://getopenpass.dev/@demo/readme.md) lists one person's earned badges with Markdown to paste
 - [`/llms.txt`](https://getopenpass.dev/llms.txt) and [`/llms-full.txt`](https://getopenpass.dev/llms-full.txt) describe every address and rule
-- [`skills/github-readme-badges`](skills/github-readme-badges/SKILL.md) is an agent skill you can copy into your own setup
+- [`skills`](skills) has two agent skills, [`add-open-pass`](skills/add-open-pass/SKILL.md) and [`github-readme-badges`](skills/github-readme-badges/SKILL.md). Add them with `npx skills add sjsreehari/open-pass`, or copy the folders
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Quick start](docs/quick-start.md) | A badge, or stamps for your project, in a few minutes |
+| [README badges](docs/badges.md) | Every badge, address and size |
+| [Add it to your project](docs/add-to-your-project.md) | The GitHub Action, its settings and its safety |
+| [Design your stamps](docs/stamp-design.md) | Every field of `.github/open-pass.json` |
+| [Guide for AI agents](docs/ai-agents.md) | Steps and rules for coding assistants |
+| [What counts](docs/what-counts.md) | Why a pull request does or doesn't earn a stamp |
+| [Addresses and API](docs/api.md) | Pictures, JSON, errors and limits |
+| [Check a stamp yourself](docs/verify.md) | Signed proof, and how to check it |
+| [Run your own copy](docs/self-hosting.md) | On your computer, a server or Vercel |
+| [How it is built](docs/architecture.md) | A map of the code |
+| [Troubleshooting](docs/troubleshooting.md) | When something isn't showing up |
+
+They are on the website too, at [getopenpass.dev/docs](https://getopenpass.dev/docs).
 
 ## What else is inside
 
@@ -160,6 +208,4 @@ A big shoutout to our friend [@vcvk2006](https://github.com/vcvk2006) for his de
 
 ## Licence
 
-[MIT](LICENSE). The fonts keep their own licence, the [SIL Open Font License](assets/fonts/OFL.txt). Open Pass isn't affiliated with GitHub
-
-final deployment 
+[MIT](LICENSE). The fonts keep their own licence, the [SIL Open Font License](assets/fonts/OFL.txt). Open Pass isn't affiliated with GitHub.

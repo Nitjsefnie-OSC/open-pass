@@ -57,6 +57,12 @@ export const assistantPrompt = (base: string, login = "YOUR_USERNAME") =>
 Read ${base}/@${login}/readme.md first. It lists the open source badges I have really earned, with the Markdown for each.
 Add at most four of them under a short "Open source" heading, keep the links and the alt text, and don't claim anything the badges don't show.`;
 
+/** The same for someone who runs a project: their assistant reads the guide and sets it up. docs/ai-agents.md is what it finds. */
+export const projectPrompt = (base: string) =>
+  `Add Open Pass to this repository so contributors get a stamp when their pull request is merged.
+Read ${base}/docs/ai-agents.md and follow it.
+Show me the changes before you commit anything.`;
+
 // ── The rules ───────────────────────────────────────────────────────────
 export const RULES: { name: string; text: string }[] = [
   { name: "Someone else's project", text: "Your own changes to a repository you own never count. What other people get merged there counts toward the Maintainer badge." },
