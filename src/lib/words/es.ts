@@ -231,6 +231,8 @@ export const es: Words = {
     "The link shows a preview by itself. Attach the picture if you want it bigger.": "El enlace muestra una vista previa solo. Adjunta la imagen si la quieres más grande.",
     "Caption": "Texto",
     "Copy caption": "Copiar texto",
+    "Like it?": "¿Te gusta?",
+    "Star us on GitHub": "Danos una estrella en GitHub",
     "Link": "Enlace",
     "Copy link": "Copiar enlace",
     "Badges": "Insignias",
