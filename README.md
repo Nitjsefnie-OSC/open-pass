@@ -56,6 +56,14 @@ Put your username in place of `USERNAME` and paste. The number goes up on its ow
 
 The maintainer badge can also climb by merged pull requests (50, 200, 1k, 5k) or stars (100, 1k, 10k, 50k), once five people have contributed. It comes with a diplomatic visa in your passport.
 
+**Nothing earned yet?** The address already works. Until you get there it shows an empty place with what the badge takes, never a 0, and it turns into the real badge by itself.
+
+<p>
+  <img src="https://getopenpass.dev/press/empty.svg?kind=merged" alt="Empty place for the Merged badge, earned at 1 merged pull request" width="150">
+  <img src="https://getopenpass.dev/press/empty.svg?kind=reviews" alt="Empty place for the Reviewer badge, earned at 1 review" width="150">
+  <img src="https://getopenpass.dev/press/empty.svg?kind=issues" alt="Empty place for the Issues badge, earned at 1 resolved issue" width="150">
+</p>
+
 Prefer to see them first? [Pick yours here](https://getopenpass.dev/readme-badges), or read [how to make a good GitHub profile README](https://getopenpass.dev/github-profile-readme).
 
 ## Using an AI assistant

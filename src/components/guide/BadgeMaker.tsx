@@ -4,6 +4,7 @@
 import Link from "@/components/Link";
 import { useRef, useState } from "react";
 import { CopyField } from "@/components/CopyField";
+import { FirstBadges } from "@/components/FirstBadges";
 import { ART, LOGIN_RE } from "@/lib/config";
 import { assistantPrompt, badgeCode, BADGE_GUIDE, bannerCode, CREW_GUIDE, FIRST_ISSUES, rowCode } from "@/lib/guide";
 import { cleanLogin } from "@/lib/lookup";
@@ -115,21 +116,24 @@ export function BadgeMaker({ base }: { base: string }) {
   );
 }
 
-/** Instead of a badge that says 0: the empty place where the first one goes. */
+/** Instead of a badge that says 0: the first ones to go for, or a word about the spelling. */
 function NoBadges({ login, missing }: { login: string; missing: boolean }) {
   const t = useT();
   return (
     <div role="status" className="maker-readme !mb-0 grid justify-items-center !py-9 text-center">
-      <svg viewBox="0 0 120 120" className="w-28 -rotate-6 text-ink-soft" fill="none" stroke="currentColor" aria-hidden>
-        <circle cx="60" cy="60" r="54" strokeWidth="2.5" strokeDasharray="7 7" opacity=".55" />
-        <path d={missing ? "M50 48a10.500 10.500 0 1116 9c-4 2.600-6 4.500-6 9M60 76v.5" : "M60 43v34M43 60h34"} strokeWidth="4" strokeLinecap="round" />
-      </svg>
-      <p className="display mt-5 text-2xl leading-tight">{missing ? t("There's no @{login} on GitHub", { login }) : t("No badges to show yet")}</p>
+      {missing && (
+        <svg viewBox="0 0 120 120" className="mb-5 w-28 -rotate-6 text-ink-soft" fill="none" stroke="currentColor" aria-hidden>
+          <circle cx="60" cy="60" r="54" strokeWidth="2.5" strokeDasharray="7 7" opacity=".55" />
+          <path d="M50 48a10.500 10.500 0 1116 9c-4 2.600-6 4.500-6 9M60 76v.5" strokeWidth="4" strokeLinecap="round" />
+        </svg>
+      )}
+      <p className="display text-2xl leading-tight">{missing ? t("There's no @{login} on GitHub", { login }) : t("No badges to show yet")}</p>
       <p className="mt-2 max-w-sm leading-relaxed text-ink-soft text-balance">
-        {missing ? t("Check the spelling and try again.") : t("This spot is saved for the first one. It shows up once a project you don't own merges your pull request.")}
+        {missing ? t("Check the spelling and try again.") : t("Any one of these gets you the first. It shows up here by itself.")}
       </p>
+      {!missing && <div className="mt-6"><FirstBadges /></div>}
       {!missing && (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
           <a href={FIRST_ISSUES} target="_blank" rel="noopener noreferrer" className="btn">{t("Find a first issue")}</a>
           <Link href={`/@${login}`} className="link font-semibold text-ink">{t("Open the passport")}</Link>
         </div>

@@ -67,7 +67,7 @@ export function llmsFullTxt(): string {
 | --- | --- | ${METAL_NAMES.map(() => "---").join(" | ")} |
 ${BADGE_GUIDE.map((x) => `| ${x.name} (\`${x.kind}\`) | ${x.shows} | ${x.steps.map(x.step).join(" | ")} |`).join("\n")}
 
-A badge that isn't earned yet still draws, in grey, so check readme.md before adding one.
+A badge that isn't earned yet still gives a picture: an empty place with a dashed edge that says what earns it, and no number. So check readme.md before adding one.
 
 The maintainer badge (\`maintainer\`) needs ${UPKEEP[0].people} contributors. From silver on, merged pull requests or stars on those projects are enough too: ${UPKEEP.flatMap((u, i) => (u.merges === null ? [] : [`${METAL_NAMES[i]} (${u.people} contributors, ${compact(u.merges)} merges or ${compact(u.stars)} stars)`])).join(", ")}. Whoever earns it also gets a diplomatic visa: ${b}/visa/${YOU}/diplomatic.svg
 
