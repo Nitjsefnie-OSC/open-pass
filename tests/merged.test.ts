@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as ask } from "@/app/api/merged/[owner]/[repo]/[number]/route";
 import { GET as picture } from "@/app/merged/[owner]/[repo]/[file]/route";
@@ -70,4 +71,6 @@ it("gives maintainers a file that is safe to add", () => {
   expect(mergeWorkflow).toContain(`uses: ${ACTION}`);
   expect(mergeWorkflow).toMatch(/permissions:\n {2}pull-requests: write\njobs/);
   expect(mergeWorkflow).not.toMatch(/checkout|run:|\$\{\{/);
+  // Open Pass uses the very same file, so we'd notice first if it stopped working
+  expect(readFileSync(".github/workflows/open-pass.yml", "utf8").replaceAll("\r\n", "\n").trim()).toBe(mergeWorkflow);
 });
