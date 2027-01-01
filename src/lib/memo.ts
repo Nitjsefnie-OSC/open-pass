@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { once } from "./once";
 
 // One small in-memory cache for everything we fetch or render. Concurrent
@@ -78,9 +78,18 @@ export function shared<T>(key: string, seconds: number, fn: () => Promise<T>): P
 
 const isMissing = (e: unknown) => typeof e === "object" && e !== null && (e as { code?: string }).code === "not_found";
 
+/** The tag that lets one answer be thrown away early. Next leaves out a tag over 256 letters, and then it just runs its time. */
+const tagOf = (key: string) => `gh:${key}`;
+
+/** Throws one answer away, so whoever asks next gets a new one. Another server may still hold its own copy for up to 15 minutes. */
+export function forget(key: string) {
+  drop(key);
+  revalidateTag(tagOf(key), { expire: 0 });
+}
+
 async function persistent<T>(key: string, seconds: number, fn: () => Promise<T>): Promise<T> {
   try {
-    return await unstable_cache(fn, ["gh", key], { revalidate: seconds, tags: [`gh:${key.split(":")[0]}`] })();
+    return await unstable_cache(fn, ["gh", key], { revalidate: seconds, tags: [`gh:${key.split(":")[0]}`, tagOf(key)] })();
   } catch (e) {
     // outside a request (scripts, tests) there is no shared cache to use
     if (e instanceof Error && /incrementalCache|static generation store|invariant/i.test(e.message)) return fn();

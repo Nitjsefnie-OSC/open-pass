@@ -1,0 +1,25 @@
+name: Open Pass stamps
+description: Thank people when you merge their first pull request, with a stamp from your project.
+author: Open Pass
+branding:
+  icon: award
+  color: yellow
+inputs:
+  when:
+    description: "first: only their first merge that earns a stamp. every: each merge that does."
+    default: first
+  message:
+    description: "A line of your own, like \"Come say hi on Discord\". {login} and {repo} are filled in."
+    default: ""
+  token:
+    description: What the comment is posted with. The one GitHub gives every workflow is enough.
+    default: ${{ github.token }}
+  site:
+    description: Only for people who run their own copy of Open Pass.
+    default: https://getopenpass.dev
+outputs:
+  commented:
+    description: "true when a comment was posted, false when not"
+runs:
+  using: node24
+  main: action/index.mjs

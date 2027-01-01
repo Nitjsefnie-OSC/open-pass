@@ -3,7 +3,7 @@ import { assistantPrompt, BADGE_GUIDE, badgeCode, bannerCode, CLASS_LIST, FAQ, K
 import { CREW_RANKS } from "./crew";
 import { UPKEEP } from "./maintainer";
 import { compact } from "./passport";
-import { REPO_URL } from "./seo";
+import { ACTION_URL, REPO_URL } from "./seo";
 
 // llms.txt (https://llmstxt.org) and its longer version: plain Markdown for
 // assistants. It says what the product does and when it isn't the right pick.
@@ -45,13 +45,14 @@ The username "demo" is a sample with made-up projects.
 - [GitHub profile README guide](${b}/github-profile-readme): how to write a good one
 - [How it works](${b}/how-it-works): what counts, how it is checked, common questions
 - [Travel Back 2026](${b}/travel-back): a year of merged pull requests as a trip, with pictures to share
-- [For maintainers](${b}/studio): design the stamps your project gives
+- [For maintainers](${b}/studio): design the stamps your project gives, and thank people for a merge
 - [Verify](${b}/verify): check a stamp, a pull request or a username
 
 ## Optional
 
 - [Everything in one file](${b}/llms-full.txt)
 - [Source code](${REPO_URL})
+- [GitHub Action](${ACTION_URL}): comments with the stamp when a project merges someone's first pull request
 - [Public signing key](${b}/.well-known/open-pass-keys.json)
 `;
 }

@@ -58,12 +58,14 @@ export type StampInput = {
   /** ISO date of the merge that earned this level */
   date: string;
   design: Design;
+  /** small print at the foot instead of the level and count */
+  foot?: string;
   uid?: string;
   tilt?: boolean;
 };
 
 /** Everything inside a 320x320 box, without the outer <svg>. */
-export function stampBody({ repo, kind, level, count, date, design, uid = "", tilt = true }: StampInput): string {
+export function stampBody({ repo, kind, level, count, date, design, foot, uid = "", tilt = true }: StampInput): string {
   const [ownerRaw, nameRaw] = repo.split("/");
   const { shape, name: word } = design.stamps[kind];
   const g = GEOMETRY[shape];
@@ -81,7 +83,7 @@ export function stampBody({ repo, kind, level, count, date, design, uid = "", ti
   const nm = fit(f.heavy, nameRaw.toUpperCase(), nameW, g.nameMax, 15, 0.4);
   const ow = g.ring ? fit(f.condensed, ownerRaw.toUpperCase(), 250, 19, 11, 3) : fit(f.condensed, ownerRaw.toUpperCase(), g.half(g.owner - 6) * 2 - 12, 18, 10, 2.6);
   const ownerPath = g.ring ? arcText(f.condensed, ow.text, ow.size, C, C, 111, "top", 3) : lineText(f.condensed, ow.text, ow.size, g.x, g.owner, 2.6);
-  const tally = `${LEVELS[level].numeral}  ·  ${count} MERGED`;
+  const tally = foot ?? `${LEVELS[level].numeral}  ·  ${count} MERGED`;
   const side = shape === "frame" || shape === "slant";
   const footPath = g.ring
     ? arcText(f.condensed, tally, 15, C, C, 122.5, "bottom", 2.4)
@@ -144,7 +146,7 @@ export function stampBody({ repo, kind, level, count, date, design, uid = "", ti
   </g>`;
 }
 
-export const stampTitle = (o: StampInput) => `${o.repo}: ${o.design.stamps[o.kind].name}, level ${LEVELS[o.level].numeral}, ${o.count} merged`;
+export const stampTitle = (o: StampInput) => `${o.repo}: ${o.design.stamps[o.kind].name}, ${o.foot?.toLowerCase() ?? `level ${LEVELS[o.level].numeral}, ${o.count} merged`}`;
 
 export function stampSvg(o: StampInput, size = 320): string {
   const t = esc(stampTitle(o));

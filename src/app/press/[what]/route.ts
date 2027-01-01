@@ -8,7 +8,7 @@ import { parseDesign, resolveDesign, type DesignFile } from "@/lib/design/schema
 import { DEMO_DESIGNS } from "@/lib/demo";
 import { REPO_PART_RE } from "@/lib/config";
 import { UPKEEP, upkeepStep } from "@/lib/maintainer";
-import { stampSvg } from "@/lib/stamp/render";
+import { stampSvg, tileSvg } from "@/lib/stamp/render";
 import { svgHeaders } from "@/lib/svg";
 import { visaSvg } from "@/lib/visa/render";
 import { within } from "@/lib/visitor";
@@ -19,6 +19,7 @@ type Ctx = { params: Promise<{ what: string }> };
 // Proofs, not credentials: draws any design so the studio and the landing page
 // can preview it. Nothing here claims that someone earned anything.
 //   /press/stamp.svg?repo=o/r&kind=fix&count=4&design={json}
+//   /press/merge.svg?repo=o/r&kind=fix, the picture our GitHub Action puts in a comment
 //   /press/badge.svg?repo=o/r&kind=fix&count=24&design={json}
 //   /press/merged.svg?count=25
 //   /press/crew.svg?count=5
@@ -52,6 +53,11 @@ export async function GET(req: Request, { params }: Ctx) {
     const kind = q.get("kind") ?? "feature";
     if (!isKind(kind)) return new Response("unknown kind", { status: 400 });
     return new Response(stampSvg({ repo, kind, count, level: levelFor(count), date, design, tilt: q.get("tilt") !== "0" }), { headers });
+  }
+  if (what === "merge") {
+    const kind = q.get("kind") ?? "fix";
+    if (!isKind(kind)) return new Response("unknown kind", { status: 400 });
+    return new Response(tileSvg({ login: "demo", sample: true, repo, kind, count: 1, level: 1, foot: "PULL REQUEST #128", date, design }, 200), { headers });
   }
   if (what === "merged") {
     return new Response(sealSvg({ ...mergedSeal(count), shine: false }, `Badge preview for ${count} merged pull requests`, 400), { headers });
