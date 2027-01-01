@@ -416,6 +416,10 @@ span.sheen { position: absolute; pointer-events: none; opacity: 0.55; }
 
 .tabletop { padding: 92px 0 56px; background: radial-gradient(60% 70% at 50% 30%, #1b202b, #0a0c11); color: #fff; }
 .tabletop .page-btn { color: #0d1117; }
+/* once the book has opened */
+@keyframes since-visit { from { opacity: 0; transform: translateY(8px); } }
+.since-visit { animation: since-visit 0.4s ease-out 1.6s backwards; }
+@media (prefers-reduced-motion: reduce) { .since-visit { animation: none; } }
 .tabletop .btn-quiet { background: rgba(10, 12, 17, 0.72); box-shadow: inset 0 0 0 1.5px #4a5364; }
 /* real passports, laid out in a row */
 .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }

@@ -7,7 +7,7 @@ import { inLang, LANG_LIST, type T } from "./lang";
 export const REPO_URL = "https://github.com/sjsreehari/open-pass";
 export const SITE_PICTURE = "/brand/og.png";
 /** When the written pages last changed. Raise it when their words change. */
-export const WRITTEN = "2026-12-31";
+export const WRITTEN = "2027-01-01";
 
 type Page = { t?: T; title: string; description: string; path: string; image?: string; index?: boolean; whole?: boolean };
 
