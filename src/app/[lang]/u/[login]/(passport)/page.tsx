@@ -9,6 +9,7 @@ import { Book } from "@/components/passport/Book";
 import { FirstStamp } from "@/components/passport/FirstStamp";
 import { MakeYoursLink } from "@/components/passport/MakeYours";
 import { buildPages, diplomaticSrc, proofUrl, stampSrc, visaSrc } from "@/components/passport/pages";
+import { SinceLastVisit } from "@/components/passport/SinceLastVisit";
 import { Heartbeat } from "@/components/LiveCount";
 import { JsonLd } from "@/components/JsonLd";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -104,7 +105,9 @@ export default async function PassportPage({ params }: Props) {
         <h1 className="sr-only">{t("{who}'s open source passport", { who: name ?? `@${login}` })}</h1>
         {/* the passport itself comes first, on the same desk as the home page */}
         <div className="tabletop">
-          <div className="overflow-x-clip px-4 pb-4">
+          <div className="relative overflow-x-clip px-4 pb-4">
+            {/* badges is empty when GitHub didn't answer, which isn't the same as having none */}
+            {!isDemo(login) && <SinceLastVisit login={login} stamps={p.visas.reduce((n, v) => n + v.work.length, 0)} badges={badges.length ? earned.length : null} merges={p.total} />}
             <Book id={login} pages={buildPages(t, p, designs, earned, careerReadme(appUrl(), login, english.filter((b) => b.earned)), year, work)} start={2} art={art} tray={earned.length > 0 && <BadgeTray login={login} badges={earned} />} />
           </div>
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-8">

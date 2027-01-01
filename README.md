@@ -100,7 +100,7 @@ The rule is one function, `rejection()` in [`src/lib/passport.ts`](src/lib/passp
 
 ## Privacy
 
-Only public GitHub data is read. There are no accounts, and nobody gives any access. The username and merge count of an opened passport are kept for the total on the home page.
+Only public GitHub data is read. There are no accounts, and nobody gives any access. The username and merge count of an opened passport are kept for the total on the home page. Your own browser remembers what a passport had when you last opened it, to say "2 new stamps since your last visit", and that never leaves your device.
 
 The live site counts page views with [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy), which uses no cookies. A copy you run yourself outside Vercel doesn't.
 
