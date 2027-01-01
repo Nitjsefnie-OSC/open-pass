@@ -1,5 +1,6 @@
 import { Shell } from "@/components/SiteChrome";
 import { StampStudio } from "@/components/StampStudio";
+import { MergeThanks } from "@/components/studio/MergeThanks";
 import { pageMeta } from "@/lib/seo";
 import { pageT } from "@/lib/words";
 
@@ -26,6 +27,7 @@ export default async function StudioPage({ params, searchParams }: Props) {
           {t("Every project gets its own stamps and visa automatically. Make them yours here, then commit one file. Only people who can push to your repository can change them.")}
         </p>
         <StampStudio initialRepo={typeof repo === "string" ? repo : "tidewater/tide"} />
+        <MergeThanks t={t} />
       </main>
     </Shell>
   );

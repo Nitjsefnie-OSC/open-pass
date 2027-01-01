@@ -5,6 +5,9 @@ import { inLang, LANG_LIST, type T } from "./lang";
 // What search engines, link previews and AI assistants are told about a page.
 
 export const REPO_URL = "https://github.com/sjsreehari/open-pass";
+/** The GitHub Action that thanks people for a merge. Other projects run it, so the major version in it stays. */
+export const ACTION = "sjsreehari/open-pass-action@v1";
+export const ACTION_URL = "https://github.com/sjsreehari/open-pass-action";
 export const SITE_PICTURE = "/brand/og.png";
 /** When the written pages last changed. Raise it when their words change. */
 export const WRITTEN = "2027-01-01";

@@ -88,6 +88,7 @@ For assistants and agents:
 - **Travel Back 2026.** Your year in open source as a trip, a GitHub Wrapped that only counts work other people accepted.
 - **Pictures to post.** Sized for Instagram, LinkedIn and X.
 - **Stamps for maintainers.** [Design what your project stamps](https://getopenpass.dev/studio), then commit one file: `.github/open-pass.json`.
+- **A thank-you for every newcomer.** Our [GitHub Action](https://github.com/sjsreehari/open-pass-action) comments with their stamp when a project merges someone's first pull request. The file to copy is on the [maintainers page](https://getopenpass.dev/studio#thanks).
 - **Proof.** Every badge links to the pull requests behind it, and stamps come with a signed credential [anyone can check](https://getopenpass.dev/verify).
 
 <p align="center">

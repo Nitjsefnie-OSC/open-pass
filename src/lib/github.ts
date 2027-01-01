@@ -6,7 +6,7 @@ import { askGitHub } from "./github-ask";
 import { githubToken } from "./github-auth";
 import { GitHubError } from "./github-error";
 import { maintained, type Maintained } from "./maintainer";
-import { fetchedAt, shared } from "./memo";
+import { fetchedAt, forget, shared } from "./memo";
 import { REPO_URL } from "./seo";
 import { dayOf, daysIn, summarise, type Activity } from "./travel/ring";
 import { admit } from "./visitor";
@@ -55,6 +55,9 @@ const cached = <T,>(key: string, fn: () => Promise<T>, seconds = 6 * HOUR) => sh
 
 /** When we last read this person's merges from GitHub. */
 export const pullsCheckedAt = (login: string) => fetchedAt(`merges:${login.toLowerCase()}`);
+
+/** Their merges are read again the next time someone asks. */
+export const forgetMerges = (login: string) => forget(`merges:${login.toLowerCase()}`);
 
 async function gql<T>(query: string, variables: Record<string, unknown>): Promise<T> {
   const token = await githubToken();
@@ -383,7 +386,8 @@ export async function getPull(
 ): Promise<(MergedPull & { authorLogin: string; merged: boolean }) | null> {
   if (!REPO_PART_RE.test(owner) || !REPO_PART_RE.test(name) || !Number.isInteger(number) || number < 1 || number > 2 ** 31 - 1) return null;
   await admit(`${owner}/${name}#${number}`);
-  return cached(`pull:${owner}/${name}#${number}`.toLowerCase(), async () => {
+  const key = `pull:${owner}/${name}#${number}`.toLowerCase();
+  const ask = async () => {
     const data = await gql<{ repository: { pullRequest: (RawPull & { merged: boolean }) | null } | null }>(
       `query($owner:String!,$name:String!,$number:Int!){
         repository(owner:$owner,name:$name){ pullRequest(number:$number){ merged ${PR_FIELDS} } }
@@ -396,7 +400,10 @@ export async function getPull(
     const p = data.repository?.pullRequest;
     if (!p || p.repository.isPrivate || !p.author) return null;
     return { ...toPull({ ...p, mergedAt: p.mergedAt ?? p.createdAt }), authorLogin: p.author.login, merged: p.merged };
-  }, HOUR);
+  };
+  const pull = await cached(key, ask, HOUR);
+  // merged is for good, but an open one may have been merged since we looked
+  return pull?.merged ? pull : cached(`${key}:open`, ask, 30);
 }
 
 export type AchievementStats = {
