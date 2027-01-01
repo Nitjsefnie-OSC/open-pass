@@ -6,6 +6,7 @@ import { Shared } from "@/components/Shared";
 import type { Badge } from "@/lib/badge/achievements";
 import { coverStyle } from "@/lib/cover";
 import type { Design } from "@/lib/design/schema";
+import { FIRST_STEPS } from "@/lib/guide";
 import type { T } from "@/lib/lang";
 import { mrzLines, passportNumber } from "@/lib/mrz";
 import { ART } from "@/lib/config";
@@ -18,7 +19,6 @@ import { TRAVEL_YEAR } from "@/lib/travel/trip";
 import { did, KIND_INFO, LEVELS } from "@/lib/work";
 import { BadgePage } from "./BadgePage";
 import { OpenAt, type BookPage } from "./Book";
-import { FIRST_STEPS } from "./FirstStamp";
 import { Mission, missionName } from "./Mission";
 
 /** Projects that get their own visa spread; the rest share compact pages. */

@@ -3,14 +3,10 @@
 /* eslint-disable @next/next/no-img-element -- drawn by our own route */
 import Link from "@/components/Link";
 import { ART } from "@/lib/config";
-import { FIRST_ISSUES } from "@/lib/guide";
+import { FIRST_ISSUES, FIRST_STEPS } from "@/lib/guide";
 import { firstSun } from "@/lib/travel/looks";
 import { TRAVEL_YEAR } from "@/lib/travel/trip";
 import { useT } from "@/components/Words";
-import { msg } from "@/lib/lang";
-
-/** How a passport gets its first visa. Also printed inside the book. */
-export const FIRST_STEPS = [msg("Pick an open source project you already use."), msg("Fix something small that bothers you and open a pull request."), msg("When a maintainer merges it, the visa appears here by itself.")];
 
 /** For a passport nobody has stamped yet: the year they did have, and the way to a first stamp. */
 export function FirstStamp({ login, contributions }: { login: string; contributions: number }) {

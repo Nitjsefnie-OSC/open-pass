@@ -1,6 +1,7 @@
 import { METALS, STEPS, type BadgeKind } from "./badge/achievements";
 import { BRAND } from "./config";
 import { CREW_RANKS } from "./crew";
+import { msg } from "./lang";
 import { CLASS_INFO, CLASSES, KIND_INFO, KINDS } from "./work";
 
 // Everything the written pages, llms.txt and the ready-made README say about
@@ -32,6 +33,9 @@ export const badgeCode = (base: string, login: string, kind: string, alt: string
 
 /** Where to start, for someone without a badge yet. */
 export const FIRST_ISSUES = "https://github.com/search?q=label%3A%22good+first+issue%22+state%3Aopen&type=issues";
+
+/** How a passport gets its first visa. On the page and inside the book, so it can't live in a file marked "use client". */
+export const FIRST_STEPS = [msg("Pick an open source project you already use."), msg("Fix something small that bothers you and open a pull request."), msg("When a maintainer merges it, the visa appears here by itself.")];
 
 /** Something to hand to an AI assistant that is editing a README. */
 export const assistantPrompt = (base: string, login = "YOUR_USERNAME") =>
