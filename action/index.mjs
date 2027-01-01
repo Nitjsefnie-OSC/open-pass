@@ -3,7 +3,11 @@
 // here, no packages and no build step: this file is exactly what runs.
 //
 // It never checks out or runs code from the pull request, and never repeats
-// anything written in one, so it is safe on pull_request_target.
+// anything written in one.
+//
+// It runs on a push to the main branch, which is what a merge is. GitHub blocks
+// pull_request_target in public projects unless they allow it, and a plain
+// pull_request can't comment when the work came from a fork.
 
 import { appendFileSync, readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -35,7 +39,7 @@ export function comment({ login, repo, number, site, message = "" }) {
 }
 
 /**
- * Reads the event and posts at most one comment. Returns what it did, in words for the log.
+ * Reads the event and posts at most one comment for each pull request merged in it. Returns what it did, in words for the log.
  * @param {{ event: any, token: string, site: string, when?: string, message?: string, api?: string, fetch?: typeof globalThis.fetch, sleep?: (seconds: number) => Promise<unknown> }} options
  */
 export async function run({ event, when = "first", message = "", token, site, api = "https://api.github.com", fetch = globalThis.fetch, sleep = pause }) {
@@ -44,16 +48,14 @@ export async function run({ event, when = "first", message = "", token, site, ap
   site = site.replace(/\/+$/, "");
   const quiet = (why) => ({ commented: false, why });
 
-  const pr = event?.pull_request;
-  if (!pr) throw new Setup("This only works on pull_request_target with types: [closed].");
-  if (!pr.merged) return quiet("This pull request wasn't merged.");
-  const repo = event.repository.full_name, number = pr.number, login = pr.user?.login;
+  const pushed = typeof event?.after === "string" && typeof event.ref === "string";
+  if (!pushed && !event?.pull_request) throw new Setup("This works on a push to your main branch. Copy the file again from https://getopenpass.dev/studio#thanks.");
+  const repo = event.repository.full_name;
   if (event.repository.private) return quiet("Stamps are only for public projects.");
-  if (!login || pr.user.type === "Bot" || login.endsWith("[bot]")) return quiet("Bots don't collect stamps.");
 
   const github = async (path, init = {}) => {
     const res = await fetch(`${api}${path}`, { ...init, signal: AbortSignal.timeout(20_000), headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json", "User-Agent": "open-pass-action", "X-GitHub-Api-Version": "2022-11-28" } });
-    if (res.status === 403 && init.method === "POST") throw new Setup("GitHub didn't let the workflow comment. It needs \"permissions: pull-requests: write\", and \"on: pull_request_target\" for pull requests from forks.");
+    if (res.status === 403 && init.method === "POST") throw new Setup("GitHub didn't let the workflow comment. It needs \"permissions: pull-requests: write\".");
     if (!res.ok) throw new Error(`GitHub answered ${res.status} to ${path.split("?")[0]}`);
     return res.json();
   };
@@ -75,24 +77,53 @@ export async function run({ event, when = "first", message = "", token, site, ap
     }
   };
 
-  const verdict = await ask(number);
-  if (!verdict.counts) return quiet(`This one doesn't earn a stamp. ${String(verdict.why ?? "")}`.trim());
+  /** Which merge came first. */
+  const before = (a, b) => Date.parse(a.merged_at) - Date.parse(b.merged_at) || a.number - b.number;
+  /** The pull requests whose merge is in this push, oldest first. A merge queue can land several at once. */
+  const mergedHere = async () => {
+    if (event.deleted || !event.ref.startsWith("refs/heads/")) return [];
+    const base = event.ref.slice("refs/heads/".length), commits = new Set([event.after, ...(event.commits ?? []).map((c) => c.id)]);
+    // the push can get here a moment before GitHub has written down the merge
+    for (const wait of [10, 0]) {
+      const closed = await github(`/repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100&base=${encodeURIComponent(base)}`);
+      const found = closed.filter((p) => p.merged_at && commits.has(p.merge_commit_sha));
+      if (found.length) return found.sort(before);
+      if (wait) await sleep(wait);
+    }
+    return [];
+  };
 
-  if (when === "first") {
-    const q = encodeURIComponent(`repo:${repo} is:pr is:merged author:${login}`);
-    const { total_count: total, items } = await github(`/search/issues?q=${q}&per_page=6`);
-    const earlier = items.map((i) => i.number).filter((n) => n !== number);
-    const again = quiet(`@${login} has had work merged here before. Set "when: every" to thank people each time.`);
-    if (total > 5) return again;
-    // a typo fix earns nothing, so what comes after one can still be their first stamp
-    for (const n of earlier) if (await ask(n, []).then((v) => v.counts, () => true)) return again;
-  }
+  const thank = async (pr) => {
+    const number = pr.number, login = pr.user?.login;
+    if (!login || pr.user.type === "Bot" || login.endsWith("[bot]")) return quiet(`#${number} is from a bot, and bots don't collect stamps.`);
 
-  const since = pr.merged_at ? `&since=${encodeURIComponent(pr.merged_at)}` : "";
-  const said = await github(`/repos/${repo}/issues/${number}/comments?per_page=100${since}`);
-  if (said.some((c) => c.body?.includes(MARK) && c.user?.type === "Bot")) return quiet("The comment is already there.");
-  await github(`/repos/${repo}/issues/${number}/comments`, { method: "POST", body: JSON.stringify({ body: comment({ login, repo, number, site, message }) }) });
-  return { commented: true, why: `Thanked @${login} for #${number}.` };
+    const verdict = await ask(number);
+    if (!verdict.counts) return quiet(`#${number} doesn't earn a stamp. ${String(verdict.why ?? "")}`.trim());
+
+    if (when === "first") {
+      const q = encodeURIComponent(`repo:${repo} is:pr is:merged author:${login}`);
+      const { total_count: total, items } = await github(`/search/issues?q=${q}&per_page=6`);
+      // two merges can land together, and then the later one mustn't hide that the other was first
+      const earlier = items.map((i) => ({ number: i.number, merged_at: i.pull_request?.merged_at ?? i.closed_at })).filter((i) => i.number !== number && before(i, pr) < 0);
+      const again = quiet(`@${login} has had work merged here before. Set "when: every" to thank people each time.`);
+      if (total > 5) return again;
+      // a typo fix earns nothing, so what comes after one can still be their first stamp
+      for (const { number: n } of earlier) if (await ask(n, []).then((v) => v.counts, () => true)) return again;
+    }
+
+    const since = pr.merged_at ? `&since=${encodeURIComponent(pr.merged_at)}` : "";
+    const said = await github(`/repos/${repo}/issues/${number}/comments?per_page=100${since}`);
+    if (said.some((c) => c.body?.includes(MARK) && c.user?.type === "Bot")) return quiet(`#${number} already has its comment.`);
+    await github(`/repos/${repo}/issues/${number}/comments`, { method: "POST", body: JSON.stringify({ body: comment({ login, repo, number, site, message }) }) });
+    return { commented: true, why: `Thanked @${login} for #${number}.` };
+  };
+
+  if (!pushed && !event.pull_request.merged) return quiet("This pull request wasn't merged.");
+  const merged = pushed ? await mergedHere() : [event.pull_request];
+  if (!merged.length) return quiet("No pull request was merged in this push.");
+  const done = [];
+  for (const pr of merged) done.push(await thank(pr));
+  return { commented: done.some((d) => d.commented), why: done.map((d) => d.why).join("\n") };
 }
 
 // ── In a workflow ──

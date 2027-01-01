@@ -17,19 +17,18 @@ Save this as `.github/workflows/open-pass.yml` and commit it. That's all.
 ```yaml
 name: Open Pass
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main, master]
 permissions:
   pull-requests: write
 jobs:
   stamp:
-    if: github.event.pull_request.merged
     runs-on: ubuntu-latest
     steps:
       - uses: sjsreehari/open-pass@v1
 ```
 
-It starts with the next pull request you merge.
+It starts with the next pull request you merge. If you merge into another branch, such as `develop`, put its name in `branches`.
 
 ## Settings
 
@@ -56,18 +55,20 @@ Every project already has a stamp. To choose your own inks, shapes and words, us
 
 ## When it stays quiet
 
-- The pull request was closed without merging.
-- It was opened by a bot.
+- You pushed without merging a pull request.
+- The pull request was opened by a bot.
 - The merge doesn't earn a stamp, such as a typo fix or the owner's own work. [What counts](https://getopenpass.dev/how-it-works).
 - They earned a stamp from your project before, unless you set `when: every`.
 - The project is private.
 - The comment is already there.
 
+If a workflow of yours merges pull requests with the token GitHub gives it, nothing runs at all: GitHub doesn't let one workflow start another that way.
+
 The run's log says which one it was. If Open Pass can't be reached, you get a warning and no red cross.
 
 ## Is it safe?
 
-`pull_request_target` lets a workflow comment on pull requests from forks. It is only dangerous when a workflow runs code from the pull request, and this one doesn't:
+Yes. It runs after a merge, on your own branch, so nothing from a stranger can start it. It doesn't use `pull_request_target`, the risky event GitHub blocks in public projects.
 
 - It never checks out any code, and never repeats a title, a branch name or anything else a stranger wrote.
 - Its only permission is to write on pull requests.
@@ -78,7 +79,7 @@ To pin it, use a commit in place of `v1`.
 
 ## What it costs
 
-Nothing for public projects: GitHub runs their workflows for free. A run takes a few seconds.
+Nothing for public projects: GitHub runs their workflows for free. A run takes less than a minute, and there is one for each push to your main branch.
 
 ## Working on it
 

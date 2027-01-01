@@ -41,13 +41,12 @@ export const FIRST_STEPS = [msg("Pick an open source project you already use."),
 /** What a maintainer adds so that people hear about their stamp when their work is merged. */
 export const mergeWorkflow = `name: Open Pass
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main, master]
 permissions:
   pull-requests: write
 jobs:
   stamp:
-    if: github.event.pull_request.merged
     runs-on: ubuntu-latest
     steps:
       - uses: ${ACTION}`;

@@ -70,7 +70,7 @@ describe("the stamp of one pull request", () => {
 it("gives maintainers a file that is safe to add", () => {
   expect(mergeWorkflow).toContain(`uses: ${ACTION}`);
   expect(mergeWorkflow).toMatch(/permissions:\n {2}pull-requests: write\njobs/);
-  expect(mergeWorkflow).not.toMatch(/checkout|run:|\$\{\{/);
+  expect(mergeWorkflow).not.toMatch(/checkout|run:|\$\{\{|pull_request_target/); // GitHub blocks that last one in public projects
   // Open Pass uses the very same file, so we'd notice first if it stopped working
   expect(readFileSync(".github/workflows/open-pass.yml", "utf8").replaceAll("\r\n", "\n").trim()).toBe(mergeWorkflow);
 });
