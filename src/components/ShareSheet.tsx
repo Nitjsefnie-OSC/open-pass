@@ -4,8 +4,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ART } from "@/lib/config";
 import { FORMATS, type Format } from "@/lib/formats";
+import { markStarred, useStarred } from "@/components/starred";
 import { useT } from "@/components/Words";
 import { msg } from "@/lib/lang";
+import { REPO_URL } from "@/lib/seo";
 
 export type Shareable = {
   /** image route without the format: /share/ada/passport */
@@ -92,6 +94,8 @@ export function Sheet({ item, onClose, first = "story" }: { item: Shareable; onC
   const [files, setFiles] = useState<Partial<Record<Format, File>>>({});
   const [failed, setFailed] = useState(false);
   const [note, setNote] = useState("");
+  // the moment to ask for a star is after something worked, never before
+  const [shared, setShared] = useState(false), starred = useStarred();
   const file = files[format], instagram = format === "story" || format === "post";
   const src = `${item.image}/${format}.png?${ART}`;
   const has = !!file;
@@ -125,6 +129,7 @@ export function Sheet({ item, onClose, first = "story" }: { item: Shareable; onC
   const save = useCallback(() => {
     if (!file) return;
     download(file);
+    setShared(true);
     setNote(format === "story" || format === "post" ? t("Saved. Add it in Instagram from your photos.") : t("Saved. Attach it to your post."));
   }, [file, format, download, t]);
 
@@ -147,12 +152,14 @@ export function Sheet({ item, onClose, first = "story" }: { item: Shareable; onC
       if (canSend(set)) return setNote(t("Ready. Tap again to share them."));
     } else if (canSend(set)) {
       const end = await toInstagram(set, caption);
+      if (end === "sent") setShared(true);
       if (end !== "failed") return setNote(end === "sent" ? t("Caption copied, paste it in.") : "");
     }
     for (const f of set) {
       download(f);
       await new Promise((r) => setTimeout(r, 350)); // browsers drop downloads that start together
     }
+    setShared(true);
     setNote(t(format === "post" ? "Saved. In Instagram, pick them in order as one post." : "Saved. In Instagram, pick them in order."));
   }
 
@@ -161,10 +168,12 @@ export function Sheet({ item, onClose, first = "story" }: { item: Shareable; onC
     if (instagram) {
       const end = await toInstagram([file], caption);
       if (end === "failed") save();
+      if (end === "sent") setShared(true);
       return setNote(end === "sent" ? t("Caption copied, paste it in.") : "");
     }
     try {
       await navigator.share({ files: [file], text: caption });
+      setShared(true);
     } catch (e) {
       if ((e as Error).name !== "AbortError") save();
     }
@@ -234,8 +243,8 @@ export function Sheet({ item, onClose, first = "story" }: { item: Shareable; onC
                 {all === "busy" ? t("Drawing them…") : all && touch ? t("Share all {n}", { n: item.set.length }) : format === "post" ? t("Get all {n} as one post", { n: item.set.length }) : t("Get all {n} stories", { n: item.set.length })}
               </button>
             )}
-            {format === "x" && <a href={x} target="_blank" rel="noopener noreferrer" className={quiet}>{t("Write the post on X")}</a>}
-            {format === "linkedin" && <a href={li} target="_blank" rel="noopener noreferrer" className={quiet}>{t("Post the link on LinkedIn")}</a>}
+            {format === "x" && <a href={x} onClick={() => setShared(true)} target="_blank" rel="noopener noreferrer" className={quiet}>{t("Write the post on X")}</a>}
+            {format === "linkedin" && <a href={li} onClick={() => setShared(true)} target="_blank" rel="noopener noreferrer" className={quiet}>{t("Post the link on LinkedIn")}</a>}
           </div>
           {instagram && code ? (
             <div className="mt-4 flex items-center gap-4 rounded-xl bg-white p-3 ring-1 ring-line">
@@ -256,6 +265,9 @@ export function Sheet({ item, onClose, first = "story" }: { item: Shareable; onC
               <button type="button" onClick={() => copy(item.url, t("Link"))} className="cursor-pointer underline underline-offset-4">{t("Copy link")}</button>
               <span role="status" className="font-medium text-[#1b6542]">{note}</span>
             </div>
+            {shared && !starred && (
+              <p className="mt-3 text-[15px] text-ink-soft">{t("Like it?")} <a href={REPO_URL} onClick={markStarred} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-4">{t("Star us on GitHub")}</a></p>
+            )}
           </div>
         </div>
       </div>

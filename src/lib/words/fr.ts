@@ -231,6 +231,8 @@ export const fr: Words = {
     "The link shows a preview by itself. Attach the picture if you want it bigger.": "Le lien affiche un aperçu tout seul. Joignez l'image si vous la voulez plus grande.",
     "Caption": "Légende",
     "Copy caption": "Copier la légende",
+    "Like it?": "Ça vous plaît ?",
+    "Star us on GitHub": "Mettez-nous une étoile sur GitHub",
     "Link": "Lien",
     "Copy link": "Copier le lien",
     "Badges": "Badges",

@@ -104,6 +104,8 @@ Only public GitHub data is read. There are no accounts, and nobody gives any acc
 
 The live site counts page views with [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy), which uses no cookies. A copy you run yourself outside Vercel doesn't.
 
+After someone downloads or shares a picture, one quiet line in the share window asks for a star on GitHub. Once they follow it, their own browser remembers that and the line stays away. Nothing is sent to us.
+
 ## Run it yourself
 
 You need Node 22.18 or newer and a GitHub token with public read-only access. The sample passport works without the token.
