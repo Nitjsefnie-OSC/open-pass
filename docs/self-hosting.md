@@ -43,6 +43,7 @@ Keep the signing seed safe and don't change it. Proofs people already downloaded
 | `npm test` | Runs the tests in a few seconds, without asking GitHub |
 | `npm run build` | Builds the site for production |
 | `npm start` | Serves what you built |
+| `npm run test:e2e` | Opens what you built in real browsers. Run `npx playwright install` once first |
 | `npm run keygen` | Makes a signing seed if there is none |
 | `npm run icons` | Redraws the logo files |
 
