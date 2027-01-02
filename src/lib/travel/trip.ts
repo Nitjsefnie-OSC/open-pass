@@ -6,6 +6,11 @@ import type { Activity } from "./ring";
 // project is a stop, in the order it first merged them that year. Pure.
 
 export const TRAVEL_YEAR = 2026;
+/** Comes after the name in an address. The current year has none, so the addresses people already shared stay as they are. */
+export const yearPart = (year: number) => (year === TRAVEL_YEAR ? "" : `/${year}`);
+export const tripPath = (login: string, year: number) => `/@${login}/travel-back${yearPart(year)}`;
+/** A year out of an address. GitHub opened in 2008. */
+export const readYear = (v: string) => (/^\d{4}$/.test(v) && +v >= 2008 && +v <= TRAVEL_YEAR ? +v : null);
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 export type Stop = {

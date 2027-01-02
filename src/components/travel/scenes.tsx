@@ -14,16 +14,17 @@ import { compact } from "@/lib/passport";
 import { hash, rng } from "@/lib/rand";
 import { crest } from "@/lib/stamp/crest";
 import { COLOUR_LABEL, COLOURS, OWN_COLOUR, isSun, PALETTE, STYLE_LABEL, STYLES, type CardColour, type CardStyle, type Sun } from "@/lib/travel/looks";
-import { dayMonth, many, MONTHS, num, type Trip } from "@/lib/travel/trip";
+import { dayMonth, many, MONTHS, num, tripPath, yearPart, type Trip } from "@/lib/travel/trip";
 import { buildWorld, facing, MAX_STOPS, outline, PLANE } from "@/lib/travel/world";
 import { Baggage } from "./Baggage";
 import { Globe } from "./Globe";
 import { play } from "@/components/sound";
 import { still } from "./still";
 import { WindowSeat } from "./WindowSeat";
+import { YearPicker } from "./YearPicker";
 import { HeatField, setSun, SunSwatches, useSun, YearSun } from "./YearSun";
 
-export type SceneProps = { trip: Trip; next: () => void };
+export type SceneProps = { trip: Trip; /** the years they have something in */ years: number[]; next: () => void };
 type Piece = "ticket" | "postcard" | "globe" | "id" | "year";
 export type SceneDef = { id: string; label: string; dark: boolean; bg: (t: Trip) => string; view: (p: SceneProps) => ReactNode; share?: Piece; /** painted in the year sun's colours */ sunlit?: boolean; when?: (t: Trip) => boolean };
 
@@ -106,9 +107,9 @@ export function BoardingPass({ trip, onBoard, empty }: { trip: Pick<Trip, "login
   );
 }
 
-function Boarding({ trip, next }: SceneProps) {
+function Boarding({ trip, years, next }: SceneProps) {
   return (
-    <Layout title={<>Travel Back <span className="whitespace-nowrap">{trip.year}</span></>} sub={`${trip.name}, your year in open source is ready to fly again.`}>
+    <Layout title={<>Travel Back <YearPicker login={trip.login} year={trip.year} years={years} /></>} sub={`${trip.name}, your year in open source is ready to fly again.`}>
       <div className="grid size-full place-items-center"><BoardingPass trip={trip} onBoard={next} /></div>
     </Layout>
   );
@@ -193,7 +194,7 @@ function Guess({ trip }: SceneProps) {
   const best = trip.top.count, chosen = trip.guess.find((g) => g.repo === pick), right = chosen?.count === best;
   return (
     <Layout title={<Swap on={pick ?? "q"}>{!chosen ? "Where did you go most?" : right ? "You know yourself well" : `It was ${trip.top.name}`}</Swap>}
-      sub={<Swap on={`s${pick}`}>{!chosen ? "Passport control has one question. Pick a place." : `${many(right ? chosen.count : best, "merge")} in ${right ? chosen.repo : trip.top.repo} this year. They call you ${/^[aeiou]/i.test(trip.stops.find((s) => s.repo === (right ? chosen.repo : trip.top.repo))!.standing) ? "an" : "a"} ${trip.stops.find((s) => s.repo === (right ? chosen.repo : trip.top.repo))!.standing.toLowerCase()}.`}</Swap>}>
+      sub={<Swap on={`s${pick}`}>{!chosen ? "Passport control has one question. Pick a place." : `${many(right ? chosen.count : best, "merge")} in ${right ? chosen.repo : trip.top.repo} in ${trip.year}. They call you ${/^[aeiou]/i.test(trip.stops.find((s) => s.repo === (right ? chosen.repo : trip.top.repo))!.standing) ? "an" : "a"} ${trip.stops.find((s) => s.repo === (right ? chosen.repo : trip.top.repo))!.standing.toLowerCase()}.`}</Swap>}>
       <div className="tb-guess" style={{ "--n": trip.guess.length } as CSSProperties}>
         {trip.guess.map((g, i) => {
           const o = world.islands.find((x) => x.stop!.repo === g.repo), stop = trip.stops.find((s) => s.repo === g.repo)!, inks = stop.inks;
@@ -240,7 +241,7 @@ function Postcard({ trip }: SceneProps) {
       <div className="grid size-full place-items-center">
         <Lean className="tb-card-wrap">
           <button type="button" aria-pressed={back} aria-label="Turn the postcard over" onClick={() => { setBack(!back); play("whoosh"); }} className={`tb-flip tb-postcard ${back ? "is-back" : ""}`}>
-            <img src={`/travel-back/${trip.login}/postcard.svg`} alt={`Postcard: greetings from ${s.name}`} className="tb-face" />
+            <img src={`/travel-back/${trip.login}${yearPart(trip.year)}/postcard.svg`} alt={`Postcard: greetings from ${s.name}`} className="tb-face" />
             <span className="tb-face tb-face-b flex bg-[#fffaf0] text-left text-ink">
               <span className="flex min-w-0 flex-[1.25] flex-col justify-between border-r-2 border-[#d9d0bb] p-[5cqw]">
                 <span className="text-[3.7cqw] leading-[1.42] font-semibold">
@@ -315,7 +316,7 @@ function Stamps({ trip }: SceneProps) {
   const spot = spots[Math.min(struck, spots.length - 1)], size = list.length === 1 ? 74 : list.length < 4 ? 52 : 43;
   return (
     <Layout title={<Swap on={done ? "d" : "a"}>{done ? `${many(trip.stampCount, "stamp")}, all yours` : "Stamp your own passport, just this once"}</Swap>}
-      sub={<Swap on={done ? "ds" : struck}>{done ? (trip.stampCount > list.length ? "The rest are inside your passport." : "Every one stands for pull requests someone else merged.") : struck ? `${list[struck - 1].name}, from ${list[struck - 1].repo}` : "Projects struck these for you this year. Tap the page to bring the stamp down."}</Swap>}>
+      sub={<Swap on={done ? "ds" : struck}>{done ? (trip.stampCount > list.length ? "The rest are inside your passport." : "Every one stands for pull requests someone else merged.") : struck ? `${list[struck - 1].name}, from ${list[struck - 1].repo}` : `Projects struck these for you in ${trip.year}. Tap the page to bring the stamp down.`}</Swap>}>
       <div className="grid size-full place-items-center">
         <button ref={page} type="button" onClick={strike} aria-label={done ? "All stamped" : `Stamp ${struck + 1} of ${list.length}`} className={`tb-page ${done ? "cursor-default" : "cursor-pointer"}`}>
           {list.slice(0, struck).map((s, i) => (
@@ -343,7 +344,7 @@ function Traveller({ trip }: SceneProps) {
         <Lean className="tb-id-wrap">
           <button type="button" aria-pressed={open} aria-label="Open the passport" onClick={() => { setOpen(!open); play(open ? "whoosh" : "land"); }} className={`tb-flip tb-id ${open ? "is-back" : "is-shut"}`}>
             <img src={`/cover/${trip.login}.svg`} alt={`${possessive(trip.name)} passport`} className="tb-face" />
-            <span className="tb-face tb-face-b"><img src={`/travel-back/${trip.login}/id.svg?${ART}`} alt={`${trip.type.name}. ${trip.type.line}`} className="size-full" /><span className="tb-holo" /></span>
+            <span className="tb-face tb-face-b"><img src={`/travel-back/${trip.login}${yearPart(trip.year)}/id.svg?${ART}`} alt={`${trip.type.name}. ${trip.type.line}`} className="size-full" /><span className="tb-holo" /></span>
           </button>
         </Lean>
       </div>
@@ -394,9 +395,9 @@ function Cards({ trip }: SceneProps) {
   const [shape, setShape] = useState<Shape>(start.shape);
   const strip = useRef<HTMLDivElement>(null);
   const plain = !isStyle(choice), year = choice === "year", colour = year ? sun : picked ?? (plain ? null : OWN_COLOUR[choice]);
-  const src = (c: Choice) => (isStyle(c) ? `/travel-back/${trip.login}/card/${c}-${c === "year" ? sun : picked ?? OWN_COLOUR[c]}` : `/share/${trip.login}/travel-back/${c}`);
+  const src = (c: Choice) => (isStyle(c) ? `/travel-back/${trip.login}${yearPart(trip.year)}/card/${c}-${c === "year" ? sun : picked ?? OWN_COLOUR[c]}` : `/share/${trip.login}/travel-back${yearPart(trip.year)}/${c}`);
   const base = src(choice);
-  const url = typeof window === "undefined" ? "" : `${window.location.origin}/@${trip.login}/travel-back`;
+  const url = typeof window === "undefined" ? "" : `${window.location.origin}${tripPath(trip.login, trip.year)}`;
   const text = plain || choice === "year" ? TEXT[choice](trip) : `My ${trip.year} in open source: ${many(trip.merges, "merge")} across ${many(trip.stops.length, "project")}. Make yours:`;
   const item = { image: base, set: choices.map(src), url, phone: `${url}${PICK}${choice}-${colour ?? "own"}-${shape}`, text, name: `travel-back-${trip.year}-${trip.login}-${choice}` };
   function choose(c: Choice) {
@@ -459,7 +460,7 @@ function Landing({ trip }: SceneProps) {
     <Layout title={visitor ? "Your turn to fly" : "Welcome back"} sub={visitor ? `That was @${trip.login}'s ${trip.year}. Type your GitHub username to see yours.` : `That was ${trip.year}: ${many(trip.merges, "merge")}, ${many(trip.stops.length, "project")}, one passport. See you on the next flight.`}
       extra={<>{visitor && <div className="tb-yours"><UsernameForm to="travel-back" /></div>}<div className="tb-actions"><TripShare trip={trip} piece="ticket" label="Share ticket" className={`tb-btn ${visitor ? "is-quiet" : ""}`} /><a href={inLang(at, `/@${trip.login}`)} className="tb-btn is-quiet">Open passport</a></div></>}>
       <div className="grid size-full place-items-center">
-        <div className="tb-printer"><div className="tb-slot" /><div className={`tb-print ${ready ? "is-ready" : ""}`}><img ref={(el) => { if (el?.complete) setReady(true); }} onLoad={() => setReady(true)} onAnimationStart={print} src={`/travel-back/${trip.login}/ticket.svg`} alt={`Travel Back ${trip.year} ticket: ${many(trip.merges, "merge")} across ${many(trip.stops.length, "project")}`} /></div></div>
+        <div className="tb-printer"><div className="tb-slot" /><div className={`tb-print ${ready ? "is-ready" : ""}`}><img ref={(el) => { if (el?.complete) setReady(true); }} onLoad={() => setReady(true)} onAnimationStart={print} src={`/travel-back/${trip.login}${yearPart(trip.year)}/ticket.svg`} alt={`Travel Back ${trip.year} ticket: ${many(trip.merges, "merge")} across ${many(trip.stops.length, "project")}`} /></div></div>
       </div>
     </Layout>
   );
@@ -475,8 +476,8 @@ const TEXT: Record<Piece, (t: Trip) => string> = {
 };
 export function TripShare({ trip, piece, label, className }: { trip: Trip; piece: Piece; label: string; className: string }) {
   const sun = useSun();
-  const url = typeof window === "undefined" ? "" : `${window.location.origin}/@${trip.login}/travel-back`;
-  return <ShareSheet key={piece} label={label} className={className} item={{ image: piece === "year" ? `/travel-back/${trip.login}/card/year-${sun}` : `/share/${trip.login}/travel-back/${piece}`, url, text: TEXT[piece](trip), name: `travel-back-${trip.year}-${trip.login}-${piece}` }} />;
+  const url = typeof window === "undefined" ? "" : `${window.location.origin}${tripPath(trip.login, trip.year)}`;
+  return <ShareSheet key={piece} label={label} className={className} item={{ image: piece === "year" ? `/travel-back/${trip.login}${yearPart(trip.year)}/card/year-${sun}` : `/share/${trip.login}/travel-back${yearPart(trip.year)}/${piece}`, url, text: TEXT[piece](trip), name: `travel-back-${trip.year}-${trip.login}-${piece}` }} />;
 }
 
 export const SCENES: SceneDef[] = [

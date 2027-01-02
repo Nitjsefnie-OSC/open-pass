@@ -6,9 +6,13 @@ import * as career from "@/app/badge/[login]/[kind]/route";
 import * as project from "@/app/badge/[login]/[kind]/[repo]/[work]/route";
 import * as passport from "@/app/passport/[file]/route";
 import * as stamp from "@/app/stamp/[login]/[owner]/[repo]/[file]/route";
+import * as share from "@/app/share/[login]/[...what]/route";
+import * as piece from "@/app/travel-back/[login]/[piece]/route";
+import * as earlier from "@/app/travel-back/[login]/[piece]/[...what]/route";
 import * as card from "@/app/travel-back/[login]/card/[look]/[file]/route";
 import * as visa from "@/app/visa/[login]/[owner]/[file]/route";
 import * as diplomatic from "@/app/visa/[login]/[owner]/route";
+import { TRAVEL_YEAR } from "@/lib/travel/trip";
 import nextConfig from "../next.config";
 
 // These addresses are in people's READMEs. If a test here fails, don't change
@@ -22,7 +26,10 @@ const ROUTES: [folder: string, route: unknown][] = [
   ["badge/[login]/[kind]/[repo]/[work]", project],
   ["passport/[file]", passport],
   ["stamp/[login]/[owner]/[repo]/[file]", stamp],
+  ["share/[login]/[...what]", share],
+  ["travel-back/[login]/[piece]", piece],
   ["travel-back/[login]/card/[look]/[file]", card],
+  ["travel-back/[login]/[piece]/[...what]", earlier],
   ["visa/[login]/[owner]/[file]", visa],
   ["visa/[login]/[owner]", diplomatic],
 ];
@@ -31,9 +38,9 @@ const ROUTES: [folder: string, route: unknown][] = [
 function open(address: string): Promise<Response> {
   const parts = address.split("?")[0].split("/");
   for (const [folder, route] of ROUTES) {
-    const names = folder.split("/");
-    if (names.length !== parts.length || !names.every((n, i) => n.startsWith("[") || n === parts[i])) continue;
-    const params = Object.fromEntries(names.flatMap((n, i) => (n.startsWith("[") ? [[n.slice(1, -1), parts[i]]] : [])));
+    const names = folder.split("/"), rest = names.at(-1)!.startsWith("[...");
+    if ((rest ? names.length > parts.length : names.length !== parts.length) || !names.every((n, i) => n.startsWith("[") || n === parts[i])) continue;
+    const params = Object.fromEntries(names.flatMap((n, i): [string, string | string[]][] => (n.startsWith("[...") ? [[n.slice(4, -1), parts.slice(i)]] : n.startsWith("[") ? [[n.slice(1, -1), parts[i]]] : [])));
     return (route as Route).GET(new Request(`http://localhost/${address}`), { params: Promise.resolve(params as never) });
   }
   throw new Error(`No route for ${address}`);
@@ -74,6 +81,31 @@ describe("year cards people have shared", () => {
   });
 
   it("refuses a colour that never was", async () => expect((await open("travel-back/demo/card/year-beige/x.png")).status).toBe(404));
+});
+
+describe("pictures of an earlier year", () => {
+  const words = async (address: string) => {
+    const res = await open(address);
+    return res.status === 200 ? res.text() : res.status;
+  };
+
+  it("an address without a year is the current one's, with a year it is that year's", async () => {
+    for (const p of ["ticket", "postcard", "globe", "id"]) {
+      expect(await words(`travel-back/demo/${p}.svg`), p).toContain(`Travel Back ${TRAVEL_YEAR}`);
+      expect(await words(`travel-back/demo/2025/${p}.svg`), p).toContain("Travel Back 2025");
+    }
+  });
+
+  it.each(["travel-back/demo/2025/card/year-meadow/story.png", "travel-back/demo/2025/card/passport-mint/post.webp", "share/demo/travel-back/2025/ticket/story.png"])("/%s is not the current year's picture", async (address) => {
+    const [then, now] = await Promise.all([open(address), open(address.replace("/2025", ""))]);
+    expect([then.status, now.status]).toEqual([200, 200]);
+    expect(Buffer.from(await then.arrayBuffer()).equals(Buffer.from(await now.arrayBuffer()))).toBe(false);
+  });
+
+  it.each(["2007", String(TRAVEL_YEAR + 1), "025", "20255", "card", "2023"])("has nothing for %s", async (y) => {
+    expect((await open(`travel-back/demo/${y}/ticket.svg`)).status).toBe(404);
+    expect((await open(`share/demo/travel-back/${y}/ticket/story.png`)).status).toBe(404);
+  });
 });
 
 it("keeps the key address written into old credentials", async () => {

@@ -133,7 +133,7 @@ They are on the website too, at [getopenpass.dev/docs](https://getopenpass.dev/d
 ## What else is inside
 
 - **The passport.** A book you can leaf through, with a visa for each project and a stamp for each kind of work.
-- **Travel Back 2026.** Your year in open source as a trip, a GitHub Wrapped that only counts work other people accepted.
+- **Travel Back 2026.** Your year in open source as a trip, a GitHub Wrapped that only counts work other people accepted. Earlier years are there too, at addresses such as `/@demo/travel-back/2025`.
 - **Pictures to post.** Sized for Instagram, LinkedIn and X.
 - **Stamps for maintainers.** [Design what your project stamps](https://getopenpass.dev/studio), then commit one file: `.github/open-pass.json`.
 - **A thank-you for every newcomer.** Our [GitHub Action](action/README.md) comments with their stamp when a project merges someone's first pull request. The file to copy is on the [maintainers page](https://getopenpass.dev/studio#thanks).

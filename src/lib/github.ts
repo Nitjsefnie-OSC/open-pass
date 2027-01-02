@@ -256,6 +256,23 @@ export async function getActivity(login: string, year: number): Promise<Activity
   });
 }
 
+/** The years with something on someone's contribution graph, newest first. */
+export async function getActiveYears(login: string, from: number, to: number): Promise<number[]> {
+  if (!isValidLogin(login)) throw new GitHubError("That isn't a valid GitHub username.", "not_found");
+  const years = Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => to - i);
+  // the sample's graph is made up for any year, its merges aren't
+  if (isDemo(login) || !years.length) return [];
+  await admit(login);
+  return cached(`years:${from}-${to}:${login.toLowerCase()}`, async () => {
+    const data = await gql<{ user: Record<string, { contributionCalendar: { totalContributions: number } } | null> | null }>(
+      `query($login:String!){ user(login:$login){ ${years.map((y) => `y${y}: contributionsCollection(from:"${y}-01-01T00:00:00Z", to:"${y}-12-31T23:59:59Z"){ contributionCalendar{ totalContributions } }`).join(" ")} } }`,
+      { login },
+    );
+    // a year GitHub wouldn't answer for isn't an empty one
+    return years.filter((y) => data.user?.[`y${y}`]?.contributionCalendar.totalContributions !== 0);
+  });
+}
+
 /** Which of these projects had already merged this person's work before `year`. */
 export async function visitedBefore(login: string, repos: string[], year: number): Promise<Set<string>> {
   const ask = repos.filter((r) => r.split("/").every((x) => REPO_PART_RE.test(x))).slice(0, 25);

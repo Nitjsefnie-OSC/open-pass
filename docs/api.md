@@ -20,6 +20,7 @@ Names in capitals are for you to fill in. `WORK` is one of `feature`, `fix`, `pe
 | `/visa/LOGIN/diplomatic.svg` | The visa for people with the Maintainer badge |
 | `/cover/LOGIN.svg` | The cover of their passport |
 | `/travel-back/LOGIN/PIECE.svg` | Their year as a trip. `PIECE` is `ticket`, `postcard`, `globe` or `id` |
+| `/travel-back/LOGIN/YEAR/PIECE.svg` | The same for an earlier year, such as `2025` |
 
 Single badges also take `?size=` from 60 to 800, and `?still=1` to turn off the moving shine.
 
@@ -37,6 +38,7 @@ PNG files in the right shape for each network:
 | `/share/LOGIN/stamp/OWNER/REPO/WORK/FORMAT.png` | A stamp |
 | `/share/LOGIN/visa/OWNER/REPO/FORMAT.png` | A visa |
 | `/share/LOGIN/travel-back/PIECE/FORMAT.png` | A piece of their year |
+| `/share/LOGIN/travel-back/YEAR/PIECE/FORMAT.png` | The same for an earlier year |
 
 | `FORMAT` | Size | For |
 | --- | --- | --- |
