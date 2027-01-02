@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { GitHubError } from "@/lib/github-error";
-import { getActivity, getMerges, getProfile } from "@/lib/github";
-import { loadTrip } from "@/lib/travel/load";
+import { getActiveYears, getActivity, getMerges, getProfile } from "@/lib/github";
+import { loadTrip, tripYears } from "@/lib/travel/load";
 import { daysIn, heatMap, summarise } from "@/lib/travel/ring";
+import { readYear, TRAVEL_YEAR, tripPath } from "@/lib/travel/trip";
 import { facts, type YearOf } from "@/lib/travel/year-card";
 import { pull } from "./people";
 
-vi.mock("@/lib/github", async (original) => ({ ...(await original<object>()), getProfile: vi.fn(), getMerges: vi.fn(), getActivity: vi.fn() }));
+vi.mock("@/lib/github", async (original) => ({ ...(await original<object>()), getProfile: vi.fn(), getMerges: vi.fn(), getActivity: vi.fn(), getActiveYears: vi.fn() }));
 
 /** A year with one contribution on each of these days. */
 const active = (days: number[], commits = days.length) => summarise(Array.from({ length: 365 }, (_, i) => (days.includes(i) ? 1 : 0)), days.length, commits);
@@ -71,5 +72,32 @@ describe("whose year gets a card", () => {
     vi.mocked(getActivity).mockRejectedValue(new GitHubError("GitHub didn't answer in time.", "upstream"));
     merged([]);
     expect(await loadTrip("sam", 2026)).toEqual({ login: "sam", trip: null, own: null });
+  });
+
+  it("an earlier year holds only its own merges", async () => {
+    vi.mocked(getProfile).mockResolvedValue(profile);
+    vi.mocked(getActivity).mockResolvedValue(null);
+    merged([pull({ url: "a" }), pull({ url: "b", mergedAt: "2025-12-31T23:59:59Z" }), pull({ url: "c", mergedAt: "2025-01-01T00:00:00Z" }), pull({ url: "d", mergedAt: "2024-12-31T23:59:59Z" })]);
+    const { trip } = await loadTrip("sam", 2025);
+    expect(trip).toMatchObject({ year: 2025, until: "2025-12-31", merges: 2, before: 1, stops: [{ repo: "acme/rocket", count: 2, isNew: false }] });
+  });
+
+  it("the picker lists the years with something in them, newest first", async () => {
+    vi.mocked(getProfile).mockResolvedValue(profile);
+    vi.mocked(getActiveYears).mockResolvedValue([2025, 2022]);
+    // their own repository doesn't count, and a year that has no trip yet isn't listed
+    merged([pull({ mergedAt: "2023-05-05T00:00:00Z" }), pull({ mergedAt: "2025-05-05T00:00:00Z" }), pull({ owner: "sam", repo: "sam/own", mergedAt: "2021-05-05T00:00:00Z" }), pull({ mergedAt: `${TRAVEL_YEAR + 1}-01-01T00:00:00Z` })]);
+    expect(await tripYears("sam")).toEqual([2025, 2023, 2022]);
+    expect(vi.mocked(getActiveYears)).toHaveBeenLastCalledWith("sam", 2020, TRAVEL_YEAR);
+    vi.mocked(getActiveYears).mockRejectedValue(new GitHubError("GitHub didn't answer in time.", "upstream"));
+    expect(await tripYears("sam"), "without the graph").toEqual([2025, 2023]);
+  });
+});
+
+describe("a year in an address", () => {
+  it("is left out for the current year, and read back for the others", () => {
+    expect(tripPath("sam", TRAVEL_YEAR)).toBe("/@sam/travel-back");
+    for (const y of [2008, TRAVEL_YEAR - 1]) expect(readYear(tripPath("sam", y).split("/").at(-1)!)).toBe(y);
+    for (const bad of ["2007", String(TRAVEL_YEAR + 1), "", "2025.0", "02025", "2025a"]) expect(readYear(bad), bad).toBeNull();
   });
 });

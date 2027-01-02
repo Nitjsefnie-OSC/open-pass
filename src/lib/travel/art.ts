@@ -12,7 +12,7 @@ import { esc, fit } from "../stamp/render";
 import { scenery } from "../visa/motifs";
 import { left } from "../visa/render";
 import { emblem } from "./emblems";
-import { dayMonth, many, MONTHS, num, type Trip } from "./trip";
+import { dayMonth, many, MONTHS, num, tripPath, type Trip } from "./trip";
 import { along, buildWorld, facing, GRID, outline, PLANE, toLatLon, type V3 } from "./world";
 
 // The printed things a trip leaves behind: ticket, postcard, globe, ID card.
@@ -158,7 +158,7 @@ export const pieceSvg = (h: Hero, title: string) => svgDoc(h.w, h.h, `<title>${e
 
 export async function tripPoster(t: Trip, piece: Piece): Promise<Night> {
   const hero = await drawPiece(t, piece), { cloth, deep } = coverStyle(t.login);
-  const base = { login: t.login, night: true as const, hero, sample: t.sample, kicker: `Travel Back ${t.year}`, path: `/@${t.login}/travel-back`, seed: t.login };
+  const base = { login: t.login, night: true as const, hero, sample: t.sample, kicker: `Travel Back ${t.year}`, path: tripPath(t.login, t.year), seed: t.login };
   const across = `across ${many(t.stops.length, "project")}`;
   if (piece === "ticket") return { ...base, inks: [mix(cloth, "#ffffff", 0.2), "#c2542b"] as [string, string], title: `My ${t.year}, stamped`, line: `${many(t.merges, "merge")} ${across}, and a passport to prove it.` };
   if (piece === "postcard") return { ...base, inks: t.landmark.inks, seed: t.landmark.repo, title: `My code landed in ${t.landmark.name}`, line: `${many(t.landmark.count, "merge")} there in ${t.year}${t.landmark.stars > 9 ? `. It has ${compact(t.landmark.stars)} stars` : ""}.` };

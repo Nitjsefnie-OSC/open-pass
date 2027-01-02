@@ -2,7 +2,7 @@ import "server-only";
 import { coverStyle } from "../cover";
 import { isDemo } from "../demo";
 import { getDesign } from "../design/store";
-import { countYearMerges, getActivity, getMerges, getProfile, getYearMerges, visitedBefore } from "../github";
+import { countYearMerges, getActiveYears, getActivity, getMerges, getProfile, getYearMerges, visitedBefore } from "../github";
 import { EN, listing, upper } from "../lang";
 import { passportNumber } from "../mrz";
 import { archetypeFor, buildPassport, buildVisas, countsTowardPassport, type Visa } from "../passport";
@@ -12,12 +12,22 @@ import { dayOf } from "./ring";
 import { TRAVEL_YEAR, type Stop, type Trip } from "./trip";
 import type { YearOf } from "./year-card";
 
+const yearOf = (iso: string) => new Date(iso).getUTCFullYear();
+
+/** The years they have something to show for, newest first. */
+export async function tripYears(asked: string): Promise<number[]> {
+  const [profile, { pulls }] = await Promise.all([getProfile(asked), getMerges(asked)]);
+  // without the contribution graph, the merges still say which years there were
+  const active = await getActiveYears(asked, yearOf(profile.createdAt), TRAVEL_YEAR).catch(() => []);
+  const merged = pulls.filter(countsTowardPassport).map((p) => yearOf(p.mergedAt)).filter((y) => y <= TRAVEL_YEAR);
+  return [...new Set([...active, ...merged])].sort((a, b) => b - a);
+}
+
 /** `trip` is null when nothing was merged that year; `own` is what there is to show even then. */
 export async function loadTrip(asked: string, year = TRAVEL_YEAR): Promise<{ login: string; trip: Trip | null; own: YearOf | null }> {
   // the trip can do without the contribution graph, so a failure there never stops it
   const [profile, known, activity] = await Promise.all([getProfile(asked), getMerges(asked), getActivity(asked, year).catch(() => null)]);
   const { login } = profile;
-  const yearOf = (iso: string) => new Date(iso).getUTCFullYear();
   // the main list holds the newest merges; when it was cut short, read the year itself
   const cut = !known.complete;
   const [thisYear, lastYear] = cut ? await Promise.all([getYearMerges(asked, year), countYearMerges(asked, year - 1).catch(() => 0)]) : [known, 0];

@@ -8,6 +8,7 @@ import type { Night } from "@/lib/poster-night";
 import { image } from "@/lib/respond";
 import { isPiece, tripPoster } from "@/lib/travel/art";
 import { loadTrip } from "@/lib/travel/load";
+import { readYear, TRAVEL_YEAR } from "@/lib/travel/trip";
 import { isKind } from "@/lib/work";
 
 type Ctx = { params: Promise<{ login: string; what: string[] }> };
@@ -15,9 +16,11 @@ type Ctx = { params: Promise<{ login: string; what: string[] }> };
 async function subject(login: string, what: string[]): Promise<Poster | Night | null> {
   const [type, a, b, c] = what;
   if (type === "passport" && what.length === 1) return passportPoster(await loadPassport(login));
-  if (type === "travel-back" && what.length === 2 && isPiece(a)) {
-    const { trip } = await loadTrip(login);
-    return trip && tripPoster(trip, a);
+  if (type === "travel-back" && (what.length === 2 || what.length === 3)) {
+    const year = b ? readYear(a) : TRAVEL_YEAR, piece = b ?? a;
+    if (!year || !isPiece(piece)) return null;
+    const { trip } = await loadTrip(login, year);
+    return trip && tripPoster(trip, piece);
   }
   if (type === "career" && what.length === 2) {
     const [badge, p] = await Promise.all([careerBadge(login, a), loadPassport(login)]);
@@ -45,7 +48,7 @@ async function subject(login: string, what: string[]): Promise<Poster | Night | 
 
 // Pictures sized for each network:
 //   /share/<login>/passport/story.png      /share/<login>/visa/<owner>/<repo>/post.png
-//   /share/<login>/travel-back/ticket/story.png (or postcard, globe, id)
+//   /share/<login>/travel-back/ticket/story.png (or postcard, globe, id; an earlier year goes before it: travel-back/2025/ticket)
 //   /share/<login>/badge/<owner>/<repo>/<kind>/x.png      /share/<login>/career/merged/linkedin.png
 // The same with .webp is a small copy for the page.
 export async function GET(_req: Request, { params }: Ctx) {

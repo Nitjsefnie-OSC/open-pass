@@ -7,7 +7,7 @@ import { inLang, LANG_LIST } from "../src/lib/lang";
 
 const WRITTEN = ["/", "/readme-badges", "/github-profile-readme", "/how-it-works", "/studio", "/verify"];
 const DOCS = readdirSync("docs").filter((file) => file.endsWith(".md")).map((file) => (file === "README.md" ? "/docs" : `/docs/${file.slice(0, -3)}`));
-const DEMO = ["/@demo", "/@demo/badges", "/@demo/tidewater/tide", "/@demo/embed", "/@demo/travel-back"];
+const DEMO = ["/@demo", "/@demo/badges", "/@demo/tidewater/tide", "/@demo/embed", "/@demo/travel-back", "/@demo/travel-back/2025", "/@demo/travel-back/2023"];
 const PAGES = [...LANG_LIST.flatMap((lang) => WRITTEN.map((path) => inLang(lang, path))), "/travel-back", ...DOCS, ...DEMO];
 
 const PIXEL = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
@@ -52,3 +52,14 @@ for (const path of PAGES) {
     expect(errors).toEqual([]);
   });
 }
+
+test("another year can be picked on the trip", async ({ page }) => {
+  await page.goto("/@demo/travel-back");
+  const year = page.getByRole("combobox", { name: "Year" });
+  await expect(year.locator("option")).toHaveText(["2026", "2025", "2024"]);
+  await year.selectOption("2024");
+  await expect(page).toHaveURL(/\/@demo\/travel-back\/2024$/);
+  await expect(page.locator("h1")).toHaveText(/^Travel Back 2024:/);
+  await page.getByRole("combobox", { name: "Year" }).selectOption("2026");
+  await expect(page).toHaveURL(/\/@demo\/travel-back$/);
+});

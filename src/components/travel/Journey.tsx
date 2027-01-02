@@ -3,7 +3,7 @@
 import Link from "@/components/Link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ART } from "@/lib/config";
-import type { Trip } from "@/lib/travel/trip";
+import { yearPart, type Trip } from "@/lib/travel/trip";
 import { PLANE } from "@/lib/travel/world";
 import { SUN } from "@/lib/travel/looks";
 import { PICK, SCENES, TripShare } from "./scenes";
@@ -15,7 +15,7 @@ import "./travel.css";
 
 const WIPE = 950;
 
-export function Journey({ trip }: { trip: Trip }) {
+export function Journey({ trip, years }: { trip: Trip; years: number[] }) {
   const scenes = useMemo(() => SCENES.filter((s) => s.when?.(trip) ?? true), [trip]);
   const [{ at, from, back }, setAt] = useState<{ at: number; from: number | null; back: boolean }>({ at: 0, from: null, back: false });
   const busy = useRef(0);
@@ -53,7 +53,7 @@ export function Journey({ trip }: { trip: Trip }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.metaKey || e.ctrlKey || e.altKey || t.closest("dialog, input")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || t.closest("dialog, input, select")) return;
       if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !t.closest("button, a"))) {
         e.preventDefault();
         go(at + 1);
@@ -68,7 +68,7 @@ export function Journey({ trip }: { trip: Trip }) {
 
   // fetch the drawings while the plane is still on the ground
   useEffect(() => {
-    const list = [`/cover/${trip.login}.svg`, ...["postcard.svg", `id.svg?${ART}`, "ticket.svg"].map((p) => `/travel-back/${trip.login}/${p}`), ...trip.stamps.map((s) => s.src)];
+    const list = [`/cover/${trip.login}.svg`, ...["postcard.svg", `id.svg?${ART}`, "ticket.svg"].map((p) => `/travel-back/${trip.login}${yearPart(trip.year)}/${p}`), ...trip.stamps.map((s) => s.src)];
     const t = setTimeout(() => list.forEach((src) => { new Image().src = src; }), 600);
     return () => clearTimeout(t);
   }, [trip]);
@@ -83,7 +83,7 @@ export function Journey({ trip }: { trip: Trip }) {
     <main
       data-art={JSON.stringify(trip.stamps.map((x) => x.src))}
       className={`tb ${scene.dark ? "is-dark" : "is-light"}`} style={scene.sunlit ? sunVars(sun) : undefined}
-      onTouchStart={(e) => { swipe.current = (e.target as HTMLElement).closest("[data-hold], dialog, input") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+      onTouchStart={(e) => { swipe.current = (e.target as HTMLElement).closest("[data-hold], dialog, input, select") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
       onTouchEnd={(e) => {
         const s = swipe.current, c = e.changedTouches[0];
         swipe.current = null;
@@ -99,7 +99,7 @@ export function Journey({ trip }: { trip: Trip }) {
         return (
           <section key={s.id} ref={on ? live : undefined} tabIndex={-1} aria-label={s.label} inert={!on} className={`tb-scene ${s.dark ? "is-dark" : "is-light"} ${wipe}`} style={s.sunlit ? { ...sunVars(sun), backgroundColor: SUN[sun].bg } : { background: s.bg(trip) }}>
             {s.id === "board" && <Runway />}
-            <View trip={trip} next={() => go(i + 1)} />
+            <View trip={trip} years={years} next={() => go(i + 1)} />
           </section>
         );
       })}
